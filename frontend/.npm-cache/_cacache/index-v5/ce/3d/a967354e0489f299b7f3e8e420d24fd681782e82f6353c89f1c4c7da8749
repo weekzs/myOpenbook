@@ -1,0 +1,2 @@
+
+8942effbdb3d695e62535ae5ea324f3c3f1804e9	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/property-information/-/property-information-7.1.0.tgz","integrity":null,"time":1777480434903,"size":"262","metadata":{"time":1777480434903,"url":"http://registry.npmmirror.com/property-information/-/property-information-7.1.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/property-information/-/property-information-7.1.0.tgz"},"options":{"compress":true},"status":301}}

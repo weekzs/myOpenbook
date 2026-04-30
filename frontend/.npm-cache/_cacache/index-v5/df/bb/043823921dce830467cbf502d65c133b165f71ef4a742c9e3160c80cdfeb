@@ -1,0 +1,2 @@
+
+ef3018d0c95741dc17ff8b53e82a141802c8e679	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/acorn/-/acorn-8.15.0.tgz","integrity":null,"time":1777480436875,"size":"262","metadata":{"time":1777480436875,"url":"http://registry.npmmirror.com/acorn/-/acorn-8.15.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/acorn/-/acorn-8.15.0.tgz"},"options":{"compress":true},"status":301}}

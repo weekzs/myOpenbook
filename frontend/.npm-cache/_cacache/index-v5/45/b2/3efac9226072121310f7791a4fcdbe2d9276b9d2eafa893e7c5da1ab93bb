@@ -1,0 +1,2 @@
+
+0fd00c7b803cff58d4f22707ce6fd0bb20113397	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/web-namespaces/-/web-namespaces-2.0.1.tgz","integrity":null,"time":1777480434451,"size":"262","metadata":{"time":1777480434451,"url":"http://registry.npmmirror.com/web-namespaces/-/web-namespaces-2.0.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/web-namespaces/-/web-namespaces-2.0.1.tgz"},"options":{"compress":true},"status":301}}

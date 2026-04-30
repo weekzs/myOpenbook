@@ -1,0 +1,2 @@
+
+75f7a5e60daa5bf12e87db123aab862325922176	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/graceful-fs/-/graceful-fs-4.2.11.tgz","integrity":null,"time":1777480436062,"size":"262","metadata":{"time":1777480436062,"url":"http://registry.npmmirror.com/graceful-fs/-/graceful-fs-4.2.11.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/graceful-fs/-/graceful-fs-4.2.11.tgz"},"options":{"compress":true},"status":301}}

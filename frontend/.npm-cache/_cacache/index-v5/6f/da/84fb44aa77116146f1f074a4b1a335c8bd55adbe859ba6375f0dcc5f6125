@@ -1,0 +1,2 @@
+
+cf731fc8e1a7d0711839b671f09afcec99171890	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/react-is/-/react-is-16.13.1.tgz","integrity":null,"time":1777480434843,"size":"262","metadata":{"time":1777480434843,"url":"http://registry.npmmirror.com/react-is/-/react-is-16.13.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/react-is/-/react-is-16.13.1.tgz"},"options":{"compress":true},"status":301}}

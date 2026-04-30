@@ -1,0 +1,2 @@
+
+a8b2af12b2f575209add60ec44a47f03496048a2	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/asynckit/-/asynckit-0.4.0.tgz","integrity":null,"time":1777480436788,"size":"262","metadata":{"time":1777480436788,"url":"http://registry.npmmirror.com/asynckit/-/asynckit-0.4.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/asynckit/-/asynckit-0.4.0.tgz"},"options":{"compress":true},"status":301}}

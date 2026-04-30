@@ -1,0 +1,2 @@
+
+a30cf18bb8805f103d5c09cd36f66b340d06f4b3	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/typescript/-/typescript-5.8.3.tgz","integrity":null,"time":1777480434494,"size":"262","metadata":{"time":1777480434494,"url":"http://registry.npmmirror.com/typescript/-/typescript-5.8.3.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/typescript/-/typescript-5.8.3.tgz"},"options":{"compress":true},"status":301}}

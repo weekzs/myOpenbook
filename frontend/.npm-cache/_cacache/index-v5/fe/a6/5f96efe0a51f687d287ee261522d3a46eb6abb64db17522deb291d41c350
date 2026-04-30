@@ -1,0 +1,2 @@
+
+5a3ab45d3a9321e392c545aeb447e275e8876899	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/side-channel-list/-/side-channel-list-1.0.0.tgz","integrity":null,"time":1777480434636,"size":"262","metadata":{"time":1777480434635,"url":"http://registry.npmmirror.com/side-channel-list/-/side-channel-list-1.0.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/side-channel-list/-/side-channel-list-1.0.0.tgz"},"options":{"compress":true},"status":301}}

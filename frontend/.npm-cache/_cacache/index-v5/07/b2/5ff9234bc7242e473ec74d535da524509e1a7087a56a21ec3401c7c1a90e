@@ -1,0 +1,2 @@
+
+cd25e2f86fbe673522126813a26eb957ac9f0ed7	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/monaco-editor/-/monaco-editor-0.52.2.tgz","integrity":null,"time":1777480435107,"size":"262","metadata":{"time":1777480435107,"url":"http://registry.npmmirror.com/monaco-editor/-/monaco-editor-0.52.2.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/monaco-editor/-/monaco-editor-0.52.2.tgz"},"options":{"compress":true},"status":301}}

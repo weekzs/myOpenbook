@@ -1,0 +1,2 @@
+
+8b57e1bd28d2f058ff4d3c89d7d58a3471e1c4d4	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/fastq/-/fastq-1.19.1.tgz","integrity":null,"time":1777480436207,"size":"262","metadata":{"time":1777480436207,"url":"http://registry.npmmirror.com/fastq/-/fastq-1.19.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/fastq/-/fastq-1.19.1.tgz"},"options":{"compress":true},"status":301}}

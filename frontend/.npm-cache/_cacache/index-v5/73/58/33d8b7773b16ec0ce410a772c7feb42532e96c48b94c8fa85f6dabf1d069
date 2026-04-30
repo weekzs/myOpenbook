@@ -1,0 +1,2 @@
+
+529fd1d4fcc1cab14d66e2e251175a573959c640	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/object.values/-/object.values-1.2.1.tgz","integrity":null,"time":1777480435023,"size":"262","metadata":{"time":1777480435023,"url":"http://registry.npmmirror.com/object.values/-/object.values-1.2.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/object.values/-/object.values-1.2.1.tgz"},"options":{"compress":true},"status":301}}

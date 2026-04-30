@@ -1,0 +1,2 @@
+
+edb8a1c1f86009c68c2facee39865ae3f7378139	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@babel/runtime/-/runtime-7.28.4.tgz","integrity":null,"time":1777480437530,"size":"262","metadata":{"time":1777480437530,"url":"http://registry.npmmirror.com/@babel/runtime/-/runtime-7.28.4.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@babel/runtime/-/runtime-7.28.4.tgz"},"options":{"compress":true},"status":301}}

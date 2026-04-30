@@ -1,0 +1,2 @@
+
+0bb98853715351e2fa2cfb5a747678eba9e55f84	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/sharp/-/sharp-0.34.5.tgz","integrity":null,"time":1777480434653,"size":"262","metadata":{"time":1777480434653,"url":"http://registry.npmmirror.com/sharp/-/sharp-0.34.5.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/sharp/-/sharp-0.34.5.tgz"},"options":{"compress":true},"status":301}}

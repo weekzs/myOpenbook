@@ -1,0 +1,2 @@
+
+bb9a10f75dd7a0253eef9e7fcbf73c4b7b18c293	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/debug/-/debug-4.4.1.tgz","integrity":null,"time":1777480436516,"size":"262","metadata":{"time":1777480436516,"url":"http://registry.npmmirror.com/debug/-/debug-4.4.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/debug/-/debug-4.4.1.tgz"},"options":{"compress":true},"status":301}}

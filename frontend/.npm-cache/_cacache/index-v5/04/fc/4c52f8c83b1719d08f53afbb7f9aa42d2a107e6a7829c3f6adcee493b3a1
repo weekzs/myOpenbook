@@ -1,0 +1,2 @@
+
+856f3b7da8edb4337b440b242618613132438d8f	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@eslint/js/-/js-9.31.0.tgz","integrity":null,"time":1777480437529,"size":"262","metadata":{"time":1777480437529,"url":"http://registry.npmmirror.com/@eslint/js/-/js-9.31.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@eslint/js/-/js-9.31.0.tgz"},"options":{"compress":true},"status":301}}
