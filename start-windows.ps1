@@ -9,6 +9,19 @@ New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 
+$LocalNoProxyEntries = @("localhost", "127.0.0.1", "::1")
+$ExistingNoProxy = @()
+if (-not [string]::IsNullOrWhiteSpace($env:NO_PROXY)) {
+    $ExistingNoProxy = $env:NO_PROXY.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+}
+foreach ($Entry in $LocalNoProxyEntries) {
+    if ($ExistingNoProxy -notcontains $Entry) {
+        $ExistingNoProxy += $Entry
+    }
+}
+$env:NO_PROXY = $ExistingNoProxy -join ","
+$env:no_proxy = $env:NO_PROXY
+
 function Require-Command {
     param([string]$Name, [string]$Hint)
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
@@ -41,7 +54,7 @@ if (-not $SkipDocker) {
 
 if (-not (Test-Path (Join-Path $Root ".env")) -and (Test-Path (Join-Path $Root ".env.example"))) {
     Copy-Item -Path (Join-Path $Root ".env.example") -Destination (Join-Path $Root ".env")
-    (Get-Content (Join-Path $Root ".env")) -replace "ws://surrealdb:8000", "ws://localhost:8000" | Set-Content -Encoding UTF8 (Join-Path $Root ".env")
+    (Get-Content (Join-Path $Root ".env")) -replace "ws://surrealdb:8000/rpc", "ws://localhost:8000/rpc" | Set-Content -Encoding UTF8 (Join-Path $Root ".env")
     Write-Host ".env created from .env.example. Review model keys before production use."
 }
 

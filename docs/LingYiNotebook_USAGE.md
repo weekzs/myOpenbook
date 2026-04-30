@@ -52,6 +52,14 @@ Database: open_notebook
 
 如果浏览器版 Surrealist 连不上本地 HTTP 数据库，可以忽略它，或者安装 Surrealist Desktop。LingYiNotebook 自己已经通过 `.env` 连接本地数据库，不依赖你手动打开 Surrealist。
 
+LingYiNotebook 程序内部默认使用：
+
+```env
+SURREAL_URL=ws://localhost:8000/rpc
+```
+
+如果电脑开了系统代理，例如 `127.0.0.1:7890`，Python 可能会把本地数据库连接也走代理，导致 worker 或数据库连接失败。`start-windows.ps1` 已经自动把 `localhost`、`127.0.0.1`、`::1` 加入 `NO_PROXY`，一般不需要手动处理。
+
 ### 停止方式
 
 双击或运行：
@@ -154,7 +162,38 @@ OPEN_NOTEBOOK_ENCRYPTION_KEY=一段至少16位的随机字符串
 
 图文笔记会更慢，也更占磁盘空间。只想快速生成文字笔记时建议先关闭。
 
-## 6. Edge 中文音色
+## 6. 学习工具：思维导图、测试题、闪卡
+
+打开：
+
+`http://localhost:3000/study`
+
+这个页面会基于选中的 Notebook 生成学习材料，类似 NotebookLM 的学习辅助功能。当前支持：
+
+- 思维导图：把资料整理成层级知识树。
+- 测试题：生成单选、多选、判断、填空、简答等题型。
+- 闪卡：生成正反面复习卡片，可以点开查看答案。
+
+推荐流程：
+
+1. 先创建或选择一个 Notebook。
+2. 往 Notebook 里添加 Source，例如网页、PDF、字幕、视频笔记生成的 Source。
+3. 到“学习工具”页面选择 Notebook。
+4. 选择生成类型：思维导图、测试题或闪卡。
+5. 可选择全部 Source，也可以只勾选某几个 Source。
+6. 按需要设置难度和数量。
+7. 点击生成。
+8. 如果想长期保存，勾选“保存为笔记”，生成结果会进入当前 Notebook 的 Note。
+
+注意事项：
+
+- 需要先配置可用的聊天/笔记模型，否则无法生成。
+- 内容必须来自 Notebook 里的 Source 或 Note；空 Notebook 不能生成。
+- 如果 Source 是视频字幕，生成结果会尽量保留 `source:id` 和时间范围，方便回看视频片段。
+- 题目和闪卡由模型生成，重要学习或考试场景建议人工复核答案。
+- 第一次建议用 5 到 10 道题或卡片测试效果，资料很长时再提高数量。
+
+## 7. Edge 中文音色
 
 播客 speaker 配置里，voice ID 已改成中文音色下拉框。
 
@@ -170,7 +209,7 @@ OPEN_NOTEBOOK_ENCRYPTION_KEY=一段至少16位的随机字符串
 - 点击试听按钮可播放短音频。
 - 保存时后端保存真实 Edge voice ID，前端始终显示中文友好名。
 
-## 7. 常见问题
+## 8. 常见问题
 
 ### 前端能打开，但 API 连接失败
 
@@ -233,7 +272,7 @@ Bcut ASR 是外部服务，可能受网络和接口稳定性影响。失败时�
 
 Edge TTS 依赖在线服务。失败时先确认网络可访问微软语音服务，再重试。
 
-## 8. 数据和文件位置
+## 9. 数据和文件位置
 
 主要本地数据目录：
 
@@ -247,7 +286,7 @@ E:\2026\LingYiNotebook\logs
 
 当前规划是不迁移旧数据，因此 `E:\2026\Open_Notebook` 和 `E:\2026\Open_Notebook\myAuto` 只作为源码参考，不作为运行数据源。
 
-## 9. 推荐使用顺序
+## 10. 推荐使用顺序
 
 1. 运行 `start-windows.bat`。
 2. 打开 `http://localhost:3000`。
@@ -255,9 +294,10 @@ E:\2026\LingYiNotebook\logs
 4. 新建或选择 Notebook。
 5. 到 `video-notes` 创建视频笔记。
 6. 到 Notebook 里查看 Source、Note，并使用搜索/聊天。
-7. 需要播客时，到 `podcasts` 配置 Edge 中文音色和播客 profile。
+7. 到 `study` 生成思维导图、测试题或闪卡。
+8. 需要播客时，到 `podcasts` 配置 Edge 中文音色和播客 profile。
 
-## 10. 重要限制
+## 11. 重要限制
 
 - 视频任务依赖外部服务：B站、Bcut ASR、模型 API、Edge TTS，网络异常会直接影响任务。
 - 长视频会消耗更多时间、token 和磁盘空间。
@@ -265,13 +305,16 @@ E:\2026\LingYiNotebook\logs
 - 没有 embedding 模型时，语义检索和聊天引用能力会下降。
 - `.env` 改动不会自动生效，必须重启服务。
 
-## 11. NotebookLM 式扩展
+## 12. NotebookLM 式扩展
 
-思维导图、测试题、闪卡这类功能可以加，而且适合放在当前项目里做。原因是 LingYiNotebook 已经有 Source、Note、Notebook、embedding 和聊天上下文，新增功能主要是把已有资料整理成结构化产物。
+思维导图、测试题、闪卡已经加入“学习工具”页面，第一版以“生成结构化学习材料并可保存为 Note”为目标。
 
-推荐先做两个轻量功能：
+后续可以继续增强：
 
-1. 思维导图：从当前 Notebook 的 Source/Note 中生成树状 JSON，前端用 Mind Elixir 或 React Flow 渲染，节点点击后可以带着主题进入聊天。
-2. 测试题/闪卡：从当前 Notebook 生成选择题、判断题、简答题和闪卡，每道题保留来源片段、视频时间戳或引用 Source。
+1. 思维导图导出 PNG、SVG 或 Markdown Mermaid。
+2. 引入 Mind Elixir 或 React Flow，提供更强的拖拽、折叠和缩放体验。
+3. 闪卡导出 Anki。
+4. 增加错题本、掌握度标记和间隔重复复习。
+5. 导图节点或题目依据一键跳转到原 Source、视频时间戳或聊天上下文。
 
-不建议一开始就照搬完整 NotebookLM Studio。先做可生成、可查看、可重新生成、可引用来源，后面再加导出 PNG、导出 Anki、错题复习和学习进度。
+不建议一开始就照搬完整 NotebookLM Studio。现在先把“基于来源生成、可查看、可保存、可引用”的闭环做好，后面再逐步加导出和学习进度。
