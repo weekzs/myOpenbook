@@ -500,6 +500,9 @@ class SetApiKeyRequest(BaseModel):
     endpoint_tts: Optional[str] = Field(
         None, description="Service-specific endpoint for TTS (Azure)"
     )
+    api_key_embedding: Optional[str] = Field(
+        None, description="Dedicated API key for embeddings"
+    )
     service_type: Optional[Literal["llm", "embedding", "stt", "tts"]] = Field(
         None,
         description="Service type for OpenAI-compatible providers (llm, embedding, stt, tts)",
@@ -524,6 +527,7 @@ class SetApiKeyRequest(BaseModel):
         "endpoint_embedding",
         "endpoint_stt",
         "endpoint_tts",
+        "api_key_embedding",
         "vertex_project",
         "vertex_location",
         "vertex_credentials_path",
@@ -606,6 +610,9 @@ class CreateCredentialRequest(BaseModel):
     endpoint_embedding: Optional[str] = Field(None, description="Embedding endpoint")
     endpoint_stt: Optional[str] = Field(None, description="STT endpoint")
     endpoint_tts: Optional[str] = Field(None, description="TTS endpoint")
+    api_key_embedding: Optional[str] = Field(
+        None, description="Dedicated API key for embeddings"
+    )
     project: Optional[str] = Field(None, description="Project ID (Vertex)")
     location: Optional[str] = Field(None, description="Location (Vertex)")
     credentials_path: Optional[str] = Field(
@@ -626,6 +633,9 @@ class UpdateCredentialRequest(BaseModel):
     endpoint_embedding: Optional[str] = Field(None, description="Embedding endpoint")
     endpoint_stt: Optional[str] = Field(None, description="STT endpoint")
     endpoint_tts: Optional[str] = Field(None, description="TTS endpoint")
+    api_key_embedding: Optional[str] = Field(
+        None, description="Dedicated API key for embeddings"
+    )
     project: Optional[str] = Field(None, description="Project ID")
     location: Optional[str] = Field(None, description="Location")
     credentials_path: Optional[str] = Field(None, description="Credentials path")
@@ -649,6 +659,7 @@ class CredentialResponse(BaseModel):
     location: Optional[str] = None
     credentials_path: Optional[str] = None
     has_api_key: bool = False
+    has_api_key_embedding: bool = False
     created: str
     updated: str
     model_count: int = 0

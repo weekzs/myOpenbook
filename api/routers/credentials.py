@@ -161,6 +161,11 @@ async def create_credential(request: CreateCredentialRequest):
             provider=request.provider.lower(),
             modalities=request.modalities,
             api_key=SecretStr(request.api_key) if request.api_key else None,
+            api_key_embedding=(
+                SecretStr(request.api_key_embedding)
+                if request.api_key_embedding
+                else None
+            ),
             base_url=request.base_url,
             endpoint=request.endpoint,
             api_version=request.api_version,
@@ -219,7 +224,13 @@ async def update_credential(credential_id: str, request: UpdateCredentialRequest
         if request.modalities is not None:
             cred.modalities = request.modalities
         if request.api_key is not None:
-            cred.api_key = SecretStr(request.api_key)
+            cred.api_key = SecretStr(request.api_key) if request.api_key else None
+        if request.api_key_embedding is not None:
+            cred.api_key_embedding = (
+                SecretStr(request.api_key_embedding)
+                if request.api_key_embedding
+                else None
+            )
         if request.base_url is not None:
             cred.base_url = request.base_url or None
         if request.endpoint is not None:

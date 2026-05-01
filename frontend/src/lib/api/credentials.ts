@@ -17,6 +17,7 @@ export interface Credential {
   location?: string | null
   credentials_path?: string | null
   has_api_key: boolean
+  has_api_key_embedding: boolean
   created: string
   updated: string
   model_count: number
@@ -28,6 +29,7 @@ export interface CreateCredentialRequest {
   provider: string
   modalities: string[]
   api_key?: string
+  api_key_embedding?: string
   base_url?: string
   endpoint?: string
   api_version?: string
@@ -44,6 +46,7 @@ export interface UpdateCredentialRequest {
   name?: string
   modalities?: string[]
   api_key?: string
+  api_key_embedding?: string
   base_url?: string
   endpoint?: string
   api_version?: string

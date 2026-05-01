@@ -34,6 +34,16 @@ import { useNotebooks } from '@/lib/hooks/use-notebooks'
 import { useCreateVideoNote, useProbeVideo, useVideoNoteJob } from '@/lib/hooks/use-video-notes'
 import type { EpisodeScope, VideoProbeEntry, VideoSourceType } from '@/lib/api/video-notes'
 
+const VIDEO_NOTE_PROMPT_PRESETS = [
+  '详细笔记（推荐）',
+  '简洁要点',
+  '考试复习',
+  '代码教程',
+  '思维导图式',
+  '实战应用',
+  '自定义',
+]
+
 export default function VideoNotesPage() {
   const [sourceType, setSourceType] = useState<VideoSourceType>('bilibili')
   const [title, setTitle] = useState('')
@@ -45,6 +55,9 @@ export default function VideoNotesPage() {
   const [subtitleFile, setSubtitleFile] = useState<File | null>(null)
   const [withImages, setWithImages] = useState(false)
   const [embed, setEmbed] = useState(true)
+  const [promptPresetKey, setPromptPresetKey] = useState('详细笔记（推荐）')
+  const [customPrompt, setCustomPrompt] = useState('')
+  const [useCustomOnly, setUseCustomOnly] = useState(false)
   const [jobId, setJobId] = useState<string>()
 
   const { data: notebooks = [] } = useNotebooks(false)
@@ -55,6 +68,9 @@ export default function VideoNotesPage() {
   const entries = probeVideo.data?.entries ?? []
   const activeJob = job.data
   const isFinished = activeJob?.status && ['completed', 'failed', 'cancelled'].includes(activeJob.status)
+  const progressValue = activeJob?.progress?.percent ?? (isFinished ? 100 : 45)
+  const progressMessage = activeJob?.progress?.message
+  const jobLogs = activeJob?.logs ?? []
   const canSubmit = useMemo(() => {
     if (createVideoNote.isPending) return false
     if (sourceType === 'bilibili') return url.trim().length > 0
@@ -73,6 +89,9 @@ export default function VideoNotesPage() {
         embed,
         episodeScope,
         episodeIndices: episodeScope === 'custom' ? selectedEpisodes : [],
+        promptPresetKey,
+        customPrompt: customPrompt.trim() || undefined,
+        useCustomOnly,
         videoFile,
         subtitleFile,
       })
@@ -274,6 +293,43 @@ export default function VideoNotesPage() {
                   </label>
                 </div>
 
+                <div className="grid gap-4 rounded-md border p-3">
+                  <div className="grid gap-2 md:grid-cols-[220px_minmax(0,1fr)]">
+                    <div className="grid gap-2">
+                      <Label>笔记风格</Label>
+                      <Select value={promptPresetKey} onValueChange={setPromptPresetKey}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {VIDEO_NOTE_PROMPT_PRESETS.map((preset) => (
+                            <SelectItem key={preset} value={preset}>
+                              {preset}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="custom-prompt">补充要求</Label>
+                      <textarea
+                        id="custom-prompt"
+                        value={customPrompt}
+                        onChange={(event) => setCustomPrompt(event.target.value)}
+                        placeholder="例如：重点提炼工具安装步骤，保留所有链接相关提示。"
+                        className="min-h-20 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-3 text-sm">
+                    <Checkbox
+                      checked={useCustomOnly}
+                      onCheckedChange={(checked) => setUseCustomOnly(checked === true)}
+                    />
+                    只使用补充要求作为完整提示词
+                  </label>
+                </div>
+
                 <div className="flex justify-end">
                   <Button onClick={submit} disabled={!canSubmit}>
                     {createVideoNote.isPending ? (
@@ -308,7 +364,16 @@ export default function VideoNotesPage() {
                         <RefreshCw className="h-4 w-4" />
                       </Button>
                     </div>
-                    {!isFinished ? <Progress value={45} className="h-2" /> : null}
+                    {!isFinished || progressMessage ? (
+                      <div className="space-y-2">
+                        <Progress value={progressValue} className="h-2" />
+                        {progressMessage ? (
+                          <div className="text-xs text-muted-foreground">
+                            {progressValue}% · {progressMessage}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
                     <div className="space-y-2 text-sm">
                       {activeJob.source_ids.map((id) => (
                         <Link key={id} href={`/sources/${encodeURIComponent(id)}`} className="block rounded-md border px-3 py-2 hover:bg-muted">
@@ -321,6 +386,27 @@ export default function VideoNotesPage() {
                         </Link>
                       ))}
                     </div>
+                    {jobLogs.length > 0 ? (
+                      <div className="rounded-md border bg-muted/20 p-3">
+                        <div className="mb-2 text-xs font-medium text-foreground">处理日志</div>
+                        <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                          {jobLogs.slice(-80).map((log, index) => (
+                            <div
+                              key={`${log.time ?? 'log'}-${index}`}
+                              className="grid gap-1 rounded-sm border bg-background px-2 py-1.5 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
+                                <span>{log.progress != null ? `${log.progress}%` : log.level ?? 'info'}</span>
+                                {log.time ? <span>{new Date(log.time).toLocaleTimeString()}</span> : null}
+                              </div>
+                              <div className={log.level === 'error' ? 'text-destructive' : 'text-foreground'}>
+                                {log.message}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
                     {activeJob.errors.length > 0 || activeJob.error_message ? (
                       <Alert variant="destructive">
                         <AlertTitle>任务错误</AlertTitle>
@@ -328,6 +414,16 @@ export default function VideoNotesPage() {
                           {activeJob.error_message ? <div>{activeJob.error_message}</div> : null}
                           {activeJob.errors.map((error) => (
                             <div key={error}>{error}</div>
+                          ))}
+                        </AlertDescription>
+                      </Alert>
+                    ) : null}
+                    {activeJob.warnings.length > 0 ? (
+                      <Alert>
+                        <AlertTitle>任务提醒</AlertTitle>
+                        <AlertDescription className="space-y-1">
+                          {activeJob.warnings.map((warning) => (
+                            <div key={warning}>{warning}</div>
                           ))}
                         </AlertDescription>
                       </Alert>

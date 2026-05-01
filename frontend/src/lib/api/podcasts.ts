@@ -7,6 +7,7 @@ import {
   Language,
   PodcastGenerationRequest,
   PodcastGenerationResponse,
+  EpisodeStatus,
 } from '@/lib/types/podcasts'
 
 export type EpisodeProfileInput = Omit<EpisodeProfile, 'id'>
@@ -116,6 +117,17 @@ export const podcastsApi = {
       '/podcasts/generate',
       payload
     )
+    return response.data
+  },
+
+  getJobStatus: async (jobId: string) => {
+    const response = await apiClient.get<{
+      job_id: string
+      status: EpisodeStatus
+      progress?: PodcastEpisode['progress']
+      logs?: PodcastEpisode['logs']
+      error_message?: string | null
+    }>(`/podcasts/jobs/${encodeURIComponent(jobId)}`)
     return response.data
   },
 

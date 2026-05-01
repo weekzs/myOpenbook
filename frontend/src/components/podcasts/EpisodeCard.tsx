@@ -22,6 +22,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
 import {
   Dialog,
   DialogContent,
@@ -226,6 +227,10 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
   }
 
   const isFailed = FAILED_EPISODE_STATUSES.includes(episode.job_status as EpisodeStatus)
+  const isActive = episode.job_status === 'running' || episode.job_status === 'processing' || episode.job_status === 'pending' || episode.job_status === 'submitted'
+  const progressValue = episode.progress?.percent ?? (isActive ? 35 : 100)
+  const progressMessage = episode.progress?.message
+  const logs = episode.logs ?? []
 
   return (
     <Card className="shadow-sm">
@@ -421,6 +426,33 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
           <audio controls preload="none" src={audioSrc} className="w-full" />
         ) : audioError ? (
           <p className="text-sm text-destructive">{audioError}</p>
+        ) : null}
+
+        {isActive || progressMessage || logs.length > 0 ? (
+          <div className="space-y-3 rounded-md border bg-muted/20 p-3">
+            <div className="space-y-2">
+              <Progress value={progressValue} className="h-2" />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>{progressValue}%</span>
+                {progressMessage ? <span>{progressMessage}</span> : null}
+              </div>
+            </div>
+            {logs.length > 0 ? (
+              <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
+                {logs.slice(-60).map((log, index) => (
+                  <div key={`${log.time ?? 'podcast-log'}-${index}`} className="rounded-sm border bg-background px-2 py-1.5 text-xs">
+                    <div className="flex flex-wrap justify-between gap-2 text-muted-foreground">
+                      <span>{log.progress != null ? `${log.progress}%` : log.level ?? 'info'}</span>
+                      {log.time ? <span>{new Date(log.time).toLocaleTimeString()}</span> : null}
+                    </div>
+                    <div className={log.level === 'error' ? 'mt-1 text-destructive' : 'mt-1 text-foreground'}>
+                      {log.message}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
         ) : null}
 
         {isFailed && episode.error_message ? (

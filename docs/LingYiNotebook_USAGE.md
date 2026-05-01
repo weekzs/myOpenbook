@@ -260,6 +260,41 @@ process_video_note
 
 可稍后重试，或先用本地视频/本地字幕流程。
 
+### ASR、模型 API 或 yt-dlp 下载失败和代理有关吗？
+
+有可能。当前机器如果设置了类似 `HTTP_PROXY=http://127.0.0.1:7890`、`HTTPS_PROXY=http://127.0.0.1:7890` 的代理，B站下载、Bcut ASR、Edge TTS、模型 API 都可能被代理影响：
+
+- 代理软件没打开：外部请求会超时或连接失败。
+- 代理规则没放行：某些模型 API、B站或 ASR 服务会连不上。
+- 本地地址没绕过代理：`localhost:5055`、`localhost:8000` 可能被错误转发，导致 API/数据库异常。
+
+推荐先保留外部代理，但确保本地服务绕开代理：
+
+```powershell
+$env:NO_PROXY="localhost,127.0.0.1,::1"
+$env:no_proxy=$env:NO_PROXY
+```
+
+`start-windows.ps1` 已经自动设置上面的值。若你手动开终端调试，也可以先执行一次。
+
+如果怀疑代理本身导致 ASR、模型 API 或 yt-dlp 失败，可以临时关闭当前终端的代理变量后再重启服务测试：
+
+```powershell
+Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:http_proxy -ErrorAction SilentlyContinue
+Remove-Item Env:https_proxy -ErrorAction SilentlyContinue
+```
+
+然后重新运行：
+
+```powershell
+E:\2026\LingYiNotebook\stop-windows.bat
+E:\2026\LingYiNotebook\start-windows.bat
+```
+
+如果你的网络必须走代理才能访问 B站或模型 API，就不要删除代理变量；只确认代理软件正在运行，并且 `NO_PROXY` 包含 `localhost,127.0.0.1,::1`。如果模型 API 不需要代理、B站需要代理，可以先分别测试：不开代理跑模型测试，开代理跑 B站探测，确认是哪一路出问题。
+
 ### Bcut ASR 失败
 
 Bcut ASR 是外部服务，可能受网络和接口稳定性影响。失败时可以：

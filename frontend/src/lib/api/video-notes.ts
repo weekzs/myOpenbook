@@ -26,6 +26,9 @@ export interface CreateVideoNotePayload {
   embed: boolean
   episodeScope: EpisodeScope
   episodeIndices: number[]
+  promptPresetKey?: string
+  customPrompt?: string
+  useCustomOnly?: boolean
   videoFile?: File | null
   subtitleFile?: File | null
 }
@@ -43,6 +46,18 @@ export interface VideoNoteJobStatus {
   source_ids: string[]
   note_ids: string[]
   errors: string[]
+  warnings: string[]
+  progress?: {
+    percent?: number
+    message?: string
+    updated?: string
+  } | null
+  logs?: Array<{
+    time?: string
+    message: string
+    level?: string
+    progress?: number
+  }>
   result?: Record<string, unknown>
   error_message?: string
 }
@@ -68,6 +83,9 @@ export const videoNotesApi = {
     if (payload.episodeIndices.length > 0) {
       formData.append('episode_indices', JSON.stringify(payload.episodeIndices))
     }
+    if (payload.promptPresetKey) formData.append('prompt_preset_key', payload.promptPresetKey)
+    if (payload.customPrompt) formData.append('custom_prompt', payload.customPrompt)
+    if (payload.useCustomOnly) formData.append('use_custom_only', String(payload.useCustomOnly))
     if (payload.videoFile) formData.append('video_file', payload.videoFile)
     if (payload.subtitleFile) formData.append('subtitle_file', payload.subtitleFile)
 

@@ -18,6 +18,8 @@ class ModelQuickConfigRequest(BaseModel):
     api_key: SecretStr
     model_name: str = Field(min_length=1)
     embedding_model_name: Optional[str] = None
+    embedding_base_url: Optional[str] = None
+    embedding_api_key: Optional[SecretStr] = None
     set_as_default: bool = True
 
 
@@ -40,9 +42,11 @@ async def test_model_quick_config(request: ModelQuickConfigRequest):
         return ModelQuickConfigResponse(success=False, message=message)
 
     if request.embedding_model_name:
+        embedding_base_url = request.embedding_base_url or request.base_url
+        embedding_api_key = request.embedding_api_key or request.api_key
         emb_success, emb_message = await _test_embedding_model(
-            request.base_url,
-            request.api_key.get_secret_value(),
+            embedding_base_url,
+            embedding_api_key.get_secret_value(),
             request.embedding_model_name,
         )
         if not emb_success:
@@ -99,6 +103,9 @@ async def apply_model_quick_config(request: ModelQuickConfigRequest):
 
 async def _upsert_quick_credential(request: ModelQuickConfigRequest) -> Credential:
     base_url = request.base_url.rstrip("/")
+    embedding_base_url = (
+        request.embedding_base_url.rstrip("/") if request.embedding_base_url else None
+    )
     name = f"Quick OpenAI Compatible ({base_url})"
     existing = await repo_query(
         """
@@ -115,14 +122,18 @@ async def _upsert_quick_credential(request: ModelQuickConfigRequest) -> Credenti
         credential.name = name
         credential.modalities = ["language", "embedding"]
         credential.api_key = request.api_key
+        credential.api_key_embedding = request.embedding_api_key
         credential.base_url = base_url
+        credential.endpoint_embedding = embedding_base_url
     else:
         credential = Credential(
             name=name,
             provider="openai_compatible",
             modalities=["language", "embedding"],
             api_key=request.api_key,
+            api_key_embedding=request.embedding_api_key,
             base_url=base_url,
+            endpoint_embedding=embedding_base_url,
         )
     await credential.save()
     return credential

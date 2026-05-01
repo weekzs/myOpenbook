@@ -11,8 +11,10 @@ import { useCreateNote, useUpdateNote, useNote } from '@/lib/hooks/use-notes'
 import { QUERY_KEYS } from '@/lib/api/query-client'
 import { MarkdownEditor } from '@/components/ui/markdown-editor'
 import { InlineEdit } from '@/components/common/InlineEdit'
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/hooks/use-translation'
+import { exportToHtml, exportToMarkdown } from '@/lib/utils/export-utils'
+import { FileCode, FileText } from 'lucide-react'
 
 const createNoteSchema = z.object({
   title: z.string().optional(),
@@ -56,6 +58,7 @@ export function NoteEditorDialog({ open, onOpenChange, notebookId, note }: NoteE
     },
   })
   const watchTitle = useWatch({ control, name: 'title' })
+  const watchContent = useWatch({ control, name: 'content' })
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false)
 
   useEffect(() => {
@@ -175,20 +178,44 @@ export function NoteEditorDialog({ open, onOpenChange, notebookId, note }: NoteE
             </>
           )}
 
-          <div className="border-t px-6 py-4 flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={handleClose}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              disabled={isSaving || (isEditing && noteLoading)}
-            >
-              {isSaving
-                ? isEditing ? `${t('common.saving')}...` : `${t('common.creating')}...`
-                : isEditing
-                  ? t('sources.saveNote')
-                  : t('sources.createNoteBtn')}
-            </Button>
+          <div className="border-t px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex gap-2">
+              <Button 
+                type="button" 
+                variant="outline" 
+                size="sm"
+                onClick={() => void exportToMarkdown(watchTitle || t('sources.untitledNote'), watchContent || '')}
+                disabled={!watchContent}
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                导出 MD
+              </Button>
+              <Button 
+                type="button" 
+                variant="outline" 
+                size="sm"
+                onClick={() => void exportToHtml(watchTitle || t('sources.untitledNote'), watchContent || '')}
+                disabled={!watchContent}
+              >
+                <FileCode className="h-4 w-4 mr-2" />
+                导出 HTML
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" onClick={handleClose}>
+                {t('common.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSaving || (isEditing && noteLoading)}
+              >
+                {isSaving
+                  ? isEditing ? `${t('common.saving')}...` : `${t('common.creating')}...`
+                  : isEditing
+                    ? t('sources.saveNote')
+                    : t('sources.createNoteBtn')}
+              </Button>
+            </div>
           </div>
         </form>
       </DialogContent>

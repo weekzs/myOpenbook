@@ -62,6 +62,17 @@ export interface PodcastEpisode {
   created?: string | null
   job_status?: EpisodeStatus | null
   error_message?: string | null
+  progress?: {
+    percent?: number
+    message?: string
+    updated?: string
+  } | null
+  logs?: Array<{
+    time?: string
+    message: string
+    level?: string
+    progress?: number
+  }>
 }
 
 export interface PodcastGenerationRequest {

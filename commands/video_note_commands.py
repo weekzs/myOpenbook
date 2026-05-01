@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from surreal_commands import CommandInput, CommandOutput, command
 
 from open_notebook.video_notes.processor import (
@@ -21,6 +19,9 @@ class VideoNoteProcessingOutput(VideoNoteTaskOutput, CommandOutput):
 async def process_video_note_command(
     input_data: VideoNoteProcessingInput,
 ) -> VideoNoteProcessingOutput:
-    processor = VideoNoteProcessor(VideoNoteTask(**input_data.model_dump()))
+    task_data = input_data.model_dump()
+    if input_data.execution_context:
+        task_data["command_id"] = str(input_data.execution_context.command_id)
+    processor = VideoNoteProcessor(VideoNoteTask(**task_data))
     result = await processor.process()
     return VideoNoteProcessingOutput(**result.model_dump())

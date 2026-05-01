@@ -21,6 +21,9 @@ foreach ($Entry in $LocalNoProxyEntries) {
 }
 $env:NO_PROXY = $ExistingNoProxy -join ","
 $env:no_proxy = $env:NO_PROXY
+if ($env:HTTP_PROXY -or $env:HTTPS_PROXY -or $env:http_proxy -or $env:https_proxy) {
+    Write-Host "Proxy detected. Local services will bypass proxy via NO_PROXY=$env:NO_PROXY"
+}
 
 function Require-Command {
     param([string]$Name, [string]$Hint)

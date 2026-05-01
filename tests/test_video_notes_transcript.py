@@ -1,3 +1,4 @@
+from open_notebook.video_notes.markdown_sanitizer import repair_markdown
 from open_notebook.video_notes.transcript import (
     format_timestamp,
     parse_transcript_text,
@@ -39,3 +40,10 @@ def test_timestamp_helpers():
     assert timestamp_to_ms("01:02") == 62_000
     assert timestamp_to_ms("01:02:03.250") == 3_723_250
     assert format_timestamp(3_723_250) == "01:02:03"
+
+
+def test_repair_markdown_strips_outer_markdown_fence():
+    repaired = repair_markdown("```markdown\n# 标题\n\n## 小节\n内容\n```")
+
+    assert repaired.startswith("# 标题")
+    assert "```markdown" not in repaired

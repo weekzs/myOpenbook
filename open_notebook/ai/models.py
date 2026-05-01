@@ -99,6 +99,24 @@ class ModelManager:
     def __init__(self):
         pass  # No caching needed
 
+    @staticmethod
+    def _apply_model_specific_config(model: Model, config: dict) -> dict:
+        adjusted = dict(config)
+        embedding_key = adjusted.pop("api_key_embedding", None)
+        embedding_endpoint = adjusted.pop("endpoint_embedding", None)
+
+        if model.type != "embedding":
+            return adjusted
+
+        if embedding_key:
+            adjusted["api_key"] = embedding_key
+        if embedding_endpoint:
+            if model.provider.lower() == "azure":
+                adjusted["endpoint"] = embedding_endpoint
+            else:
+                adjusted["base_url"] = embedding_endpoint
+        return adjusted
+
     async def get_model(self, model_id: str, **kwargs) -> Optional[ModelType]:
         """Get a model by ID. Esperanto will cache the actual model instance."""
         if not model_id:
@@ -143,6 +161,7 @@ class ModelManager:
 
         # Merge any additional kwargs (e.g. temperature)
         config.update(kwargs)
+        config = self._apply_model_specific_config(model, config)
 
         # Normalize provider name: DB stores underscores but Esperanto expects hyphens
         provider = model.provider.replace("_", "-")

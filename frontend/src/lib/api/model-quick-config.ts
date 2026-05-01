@@ -5,6 +5,8 @@ export interface ModelQuickConfigPayload {
   api_key: string
   model_name: string
   embedding_model_name?: string
+  embedding_base_url?: string
+  embedding_api_key?: string
   set_as_default: boolean
 }
 

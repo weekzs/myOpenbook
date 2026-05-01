@@ -5,13 +5,14 @@ from urllib.parse import unquote, urlparse
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from api.podcast_service import (
     PodcastGenerationRequest,
     PodcastGenerationResponse,
     PodcastService,
 )
+from open_notebook.command_progress import read_command_runtime
 
 router = APIRouter()
 
@@ -29,6 +30,8 @@ class PodcastEpisodeResponse(BaseModel):
     created: Optional[str] = None
     job_status: Optional[str] = None
     error_message: Optional[str] = None
+    progress: Optional[dict] = None
+    logs: list[dict] = Field(default_factory=list)
 
 
 def _resolve_audio_path(audio_file: str) -> Path:
@@ -98,11 +101,16 @@ async def list_podcast_episodes():
             # Get job status and error message if available
             job_status = None
             error_message = None
+            progress = None
+            logs = []
             if episode.command:
                 try:
                     detail = await episode.get_job_detail()
                     job_status = detail["status"]
                     error_message = detail["error_message"]
+                    runtime = await read_command_runtime(str(episode.command))
+                    progress = runtime.get("progress")
+                    logs = runtime.get("logs") or []
                 except Exception:
                     job_status = "unknown"
             else:
@@ -129,6 +137,8 @@ async def list_podcast_episodes():
                     created=str(episode.created) if episode.created else None,
                     job_status=job_status,
                     error_message=error_message,
+                    progress=progress,
+                    logs=logs,
                 )
             )
 
@@ -150,11 +160,16 @@ async def get_podcast_episode(episode_id: str):
         # Get job status and error message if available
         job_status = None
         error_message = None
+        progress = None
+        logs = []
         if episode.command:
             try:
                 detail = await episode.get_job_detail()
                 job_status = detail["status"]
                 error_message = detail["error_message"]
+                runtime = await read_command_runtime(str(episode.command))
+                progress = runtime.get("progress")
+                logs = runtime.get("logs") or []
             except Exception:
                 job_status = "unknown"
         else:
@@ -180,6 +195,8 @@ async def get_podcast_episode(episode_id: str):
             created=str(episode.created) if episode.created else None,
             job_status=job_status,
             error_message=error_message,
+            progress=progress,
+            logs=logs,
         )
 
     except Exception as e:

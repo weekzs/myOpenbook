@@ -19,7 +19,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import {
-  RefreshCw,
   Key,
   ShieldAlert,
   AlertTriangle,
@@ -51,7 +50,6 @@ import {
   useTestCredential,
   useDiscoverModels,
   useRegisterModels,
-  useMigrateFromEnv,
 } from '@/lib/hooks/use-credentials'
 import { Credential, CreateCredentialRequest, UpdateCredentialRequest, DiscoveredModel } from '@/lib/api/credentials'
 import { Model, ModelDefaults } from '@/lib/types/models'
@@ -179,7 +177,10 @@ function CredentialFormDialog({
   const [name, setName] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [baseUrl, setBaseUrl] = useState('')
+  const [embeddingBaseUrl, setEmbeddingBaseUrl] = useState('')
+  const [embeddingApiKey, setEmbeddingApiKey] = useState('')
   const [showApiKey, setShowApiKey] = useState(false)
+  const [showEmbeddingApiKey, setShowEmbeddingApiKey] = useState(false)
   const [project, setProject] = useState('')
   const [location, setLocation] = useState('')
   const [credentialsPath, setCredentialsPath] = useState('')
@@ -190,7 +191,9 @@ function CredentialFormDialog({
     if (credential) {
       setName(credential.name || '')
       setBaseUrl(credential.base_url || '')
+      setEmbeddingBaseUrl(credential.endpoint_embedding || '')
       setApiKey('')
+      setEmbeddingApiKey('')
       setProject(credential.project || '')
       setLocation(credential.location || '')
       setCredentialsPath(credential.credentials_path || '')
@@ -198,7 +201,9 @@ function CredentialFormDialog({
     } else {
       setName('')
       setBaseUrl('')
+      setEmbeddingBaseUrl('')
       setApiKey('')
+      setEmbeddingApiKey('')
       setProject('')
       setLocation('')
       setCredentialsPath('')
@@ -217,7 +222,11 @@ function CredentialFormDialog({
       const data: UpdateCredentialRequest = {}
       if (name !== credential.name) data.name = name
       if (apiKey.trim()) data.api_key = apiKey.trim()
-      if (baseUrl !== (credential.base_url || '')) data.base_url = baseUrl || undefined
+      if (embeddingApiKey.trim()) data.api_key_embedding = embeddingApiKey.trim()
+      if (baseUrl !== (credential.base_url || '')) data.base_url = baseUrl.trim()
+      if (embeddingBaseUrl !== (credential.endpoint_embedding || '')) {
+        data.endpoint_embedding = embeddingBaseUrl.trim()
+      }
       if (JSON.stringify(modalities) !== JSON.stringify(credential.modalities)) data.modalities = modalities
       if (isVertex) {
         if (project !== (credential.project || '')) data.project = project.trim() || undefined
@@ -231,7 +240,9 @@ function CredentialFormDialog({
         provider,
         modalities,
         api_key: apiKey.trim() || undefined,
-        base_url: baseUrl || undefined,
+        base_url: baseUrl.trim() || undefined,
+        endpoint_embedding: embeddingBaseUrl.trim() || undefined,
+        api_key_embedding: embeddingApiKey.trim() || undefined,
       }
       if (isVertex) {
         data.project = project.trim() || undefined
@@ -252,7 +263,7 @@ function CredentialFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {isEditing
@@ -260,7 +271,7 @@ function CredentialFormDialog({
               : t('apiKeys.addConfig').replace('{provider}', PROVIDER_DISPLAY_NAMES[provider] || provider)}
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Name */}
           <div className="space-y-2">
             <Label htmlFor="cred-name">{t('apiKeys.configName')}</Label>
@@ -365,6 +376,61 @@ function CredentialFormDialog({
                 disabled={isSubmitting}
               />
               <p className="text-xs text-muted-foreground">{t('apiKeys.baseUrlOverrideHint')}</p>
+            </div>
+          )}
+
+          {/* Dedicated Embedding API (OpenAI Compatible) */}
+          {isOpenAICompatible && (
+            <div className="space-y-4 rounded-md border p-4">
+              <div className="flex items-center gap-2">
+                <Code className="h-4 w-4 text-purple-500" />
+                <span className="text-sm font-medium">专用 Embedding API（可选）</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                不填写则复用主 API Key 和 Base URL；不同转发站或本地 embedding 服务可在这里单独配置。
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="embed-api-key" className="text-xs text-muted-foreground">
+                    Embedding API Key
+                  </Label>
+                  <div className="relative">
+                    <input
+                      id="embed-api-key"
+                      type={showEmbeddingApiKey ? 'text' : 'password'}
+                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm pr-10"
+                      value={embeddingApiKey}
+                      onChange={(e) => setEmbeddingApiKey(e.target.value)}
+                      placeholder={isEditing ? '••••••••••••' : 'sk-...'}
+                      disabled={isSubmitting}
+                      autoComplete="off"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEmbeddingApiKey(!showEmbeddingApiKey)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+                      tabIndex={-1}
+                    >
+                      {showEmbeddingApiKey ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="embed-base-url" className="text-xs text-muted-foreground">
+                    Embedding Base URL
+                  </Label>
+                  <input
+                    id="embed-base-url"
+                    type="url"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    value={embeddingBaseUrl}
+                    onChange={(e) => setEmbeddingBaseUrl(e.target.value)}
+                    placeholder="https://api.embeddings.com/v1"
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </div>
             </div>
           )}
 

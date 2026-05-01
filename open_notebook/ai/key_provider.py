@@ -19,7 +19,6 @@ from loguru import logger
 
 from open_notebook.domain.credential import Credential
 
-
 # =============================================================================
 # Provider Configuration Mapping
 # =============================================================================
@@ -212,6 +211,12 @@ async def _provision_azure() -> bool:
         os.environ["AZURE_OPENAI_ENDPOINT_TTS"] = cred.endpoint_tts
         logger.debug("Set AZURE_OPENAI_ENDPOINT_TTS from Credential")
         any_set = True
+    if cred.api_key_embedding:
+        os.environ["AZURE_OPENAI_API_KEY_EMBEDDING"] = (
+            cred.api_key_embedding.get_secret_value()
+        )
+        logger.debug("Set AZURE_OPENAI_API_KEY_EMBEDDING from Credential")
+        any_set = True
 
     return any_set
 
@@ -236,6 +241,16 @@ async def _provision_openai_compatible() -> bool:
     if cred.base_url:
         os.environ["OPENAI_COMPATIBLE_BASE_URL"] = cred.base_url
         logger.debug("Set OPENAI_COMPATIBLE_BASE_URL from Credential")
+        any_set = True
+    if cred.endpoint_embedding:
+        os.environ["OPENAI_COMPATIBLE_ENDPOINT_EMBEDDING"] = cred.endpoint_embedding
+        logger.debug("Set OPENAI_COMPATIBLE_ENDPOINT_EMBEDDING from Credential")
+        any_set = True
+    if cred.api_key_embedding:
+        os.environ["OPENAI_COMPATIBLE_API_KEY_EMBEDDING"] = (
+            cred.api_key_embedding.get_secret_value()
+        )
+        logger.debug("Set OPENAI_COMPATIBLE_API_KEY_EMBEDDING from Credential")
         any_set = True
 
     return any_set

@@ -32,6 +32,9 @@ class VideoNoteJobStatus(BaseModel):
     source_ids: list[str] = Field(default_factory=list)
     note_ids: list[str] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    progress: Optional[dict] = None
+    logs: list[dict] = Field(default_factory=list)
     result: Optional[dict] = None
     error_message: Optional[str] = None
 
@@ -81,6 +84,9 @@ async def create_video_note_job(
     embed: Annotated[bool, Form()] = True,
     episode_scope: Annotated[Literal["current", "all", "custom"], Form()] = "current",
     episode_indices: Annotated[Optional[str], Form()] = None,
+    prompt_preset_key: Annotated[Optional[str], Form()] = None,
+    custom_prompt: Annotated[Optional[str], Form()] = None,
+    use_custom_only: Annotated[bool, Form()] = False,
     video_file: Annotated[Optional[UploadFile], File()] = None,
     subtitle_file: Annotated[Optional[UploadFile], File()] = None,
 ):
@@ -112,6 +118,9 @@ async def create_video_note_job(
             "embed": embed,
             "episode_scope": episode_scope,
             "episode_indices": _parse_episode_indices(episode_indices),
+            "prompt_preset_key": prompt_preset_key,
+            "custom_prompt": custom_prompt,
+            "use_custom_only": use_custom_only,
         }
         job_id = await CommandService.submit_command_job(
             "open_notebook",
@@ -142,6 +151,9 @@ async def get_video_note_job(job_id: str):
             source_ids=result.get("source_ids") or [],
             note_ids=result.get("note_ids") or [],
             errors=result.get("errors") or [],
+            warnings=result.get("warnings") or [],
+            progress=status.get("progress"),
+            logs=status.get("logs") or result.get("logs") or [],
             result=result,
             error_message=status.get("error_message"),
         )

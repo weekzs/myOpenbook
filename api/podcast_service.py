@@ -5,6 +5,7 @@ from loguru import logger
 from pydantic import BaseModel
 from surreal_commands import get_command_status, submit_command
 
+from open_notebook.command_progress import read_command_runtime
 from open_notebook.domain.notebook import Notebook
 from open_notebook.podcasts.models import EpisodeProfile, PodcastEpisode, SpeakerProfile
 
@@ -116,6 +117,7 @@ class PodcastService:
         """Get status of a podcast generation job"""
         try:
             status = await get_command_status(job_id)
+            runtime = await read_command_runtime(job_id)
             return {
                 "job_id": job_id,
                 "status": status.status if status else "unknown",
@@ -129,7 +131,8 @@ class PodcastService:
                 "updated": str(status.updated)
                 if status and hasattr(status, "updated") and status.updated
                 else None,
-                "progress": getattr(status, "progress", None) if status else None,
+                "progress": runtime.get("progress"),
+                "logs": runtime.get("logs") or [],
             }
         except Exception as e:
             logger.error(f"Failed to get podcast job status: {e}")

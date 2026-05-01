@@ -37,6 +37,7 @@ class Credential(ObjectModel):
     table_name: ClassVar[str] = "credential"
     nullable_fields: ClassVar[set[str]] = {
         "api_key",
+        "api_key_embedding",
         "base_url",
         "endpoint",
         "api_version",
@@ -53,6 +54,7 @@ class Credential(ObjectModel):
     provider: str
     modalities: List[str] = []
     api_key: Optional[SecretStr] = None
+    api_key_embedding: Optional[SecretStr] = None
     decryption_error: Optional[str] = None
     base_url: Optional[str] = None
     endpoint: Optional[str] = None
@@ -75,6 +77,8 @@ class Credential(ObjectModel):
         config: Dict[str, Any] = {}
         if self.api_key:
             config["api_key"] = self.api_key.get_secret_value()
+        if self.api_key_embedding:
+            config["api_key_embedding"] = self.api_key_embedding.get_secret_value()
         if self.base_url:
             config["base_url"] = self.base_url
             # For Azure, base_url from the UI form maps to endpoint
@@ -122,14 +126,12 @@ class Credential(ObjectModel):
         instance = await super().get(id)
         # Pydantic auto-wraps the raw DB string in SecretStr, so we need
         # to extract, decrypt, and re-wrap regardless of type.
-        if instance.api_key:
-            raw = (
-                instance.api_key.get_secret_value()
-                if isinstance(instance.api_key, SecretStr)
-                else instance.api_key
-            )
-            decrypted = decrypt_value(raw)
-            object.__setattr__(instance, "api_key", SecretStr(decrypted))
+        for field in ["api_key", "api_key_embedding"]:
+            val = getattr(instance, field)
+            if val:
+                raw = val.get_secret_value() if isinstance(val, SecretStr) else val
+                decrypted = decrypt_value(raw)
+                object.__setattr__(instance, field, SecretStr(decrypted))
         return instance
 
     @classmethod
@@ -194,13 +196,14 @@ class Credential(ObjectModel):
         for key, value in self.model_dump().items():
             if key == "decryption_error":
                 continue
-            if key == "api_key":
+            if key in ["api_key", "api_key_embedding"]:
                 # Handle SecretStr: extract, encrypt, store
-                if self.api_key:
-                    secret_value = self.api_key.get_secret_value()
-                    data["api_key"] = encrypt_value(secret_value)
+                secret = getattr(self, key)
+                if secret:
+                    secret_value = secret.get_secret_value()
+                    data[key] = encrypt_value(secret_value)
                 else:
-                    data["api_key"] = None
+                    data[key] = None
             elif value is not None or key in self.__class__.nullable_fields:
                 data[key] = value
 
@@ -208,27 +211,34 @@ class Credential(ObjectModel):
 
     async def save(self) -> None:
         """Save credential, handling api_key re-hydration after DB round-trip."""
-        # Remember the original SecretStr before save
+        # Remember the original SecretStrs before save
         original_api_key = self.api_key
+        original_api_key_embedding = self.api_key_embedding
 
         await super().save()
 
-        # After save, the api_key field may be set to the encrypted string
-        # from the DB result. Restore the original SecretStr.
+        # After save, the fields may be set to the encrypted string
+        # from the DB result. Restore the original SecretStrs.
         if original_api_key:
             object.__setattr__(self, "api_key", original_api_key)
         elif self.api_key and isinstance(self.api_key, str):
-            # Decrypt if DB returned an encrypted string
             decrypted = decrypt_value(self.api_key)
             object.__setattr__(self, "api_key", SecretStr(decrypted))
 
+        if original_api_key_embedding:
+            object.__setattr__(self, "api_key_embedding", original_api_key_embedding)
+        elif self.api_key_embedding and isinstance(self.api_key_embedding, str):
+            decrypted = decrypt_value(self.api_key_embedding)
+            object.__setattr__(self, "api_key_embedding", SecretStr(decrypted))
+
     @classmethod
     def _from_db_row(cls, row: dict) -> "Credential":
-        """Create a Credential from a database row, decrypting api_key."""
-        api_key_val = row.get("api_key")
-        if api_key_val and isinstance(api_key_val, str):
-            decrypted = decrypt_value(api_key_val)
-            row["api_key"] = SecretStr(decrypted)
-        elif api_key_val is None:
-            row["api_key"] = None
+        """Create a Credential from a database row, decrypting api keys."""
+        for field in ["api_key", "api_key_embedding"]:
+            val = row.get(field)
+            if val and isinstance(val, str):
+                decrypted = decrypt_value(val)
+                row[field] = SecretStr(decrypted)
+            elif val is None:
+                row[field] = None
         return cls(**row)

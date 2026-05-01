@@ -55,6 +55,7 @@ _HEADING_LINE_RE = re.compile(r"^(\s*)(#{1,6})(?:\s+(.*?))?\s*$")
 
 def repair_markdown(markdown_text: str) -> str:
     text = (markdown_text or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = _strip_outer_markdown_fence(text)
     text = _normalize_inline_fence_positions(text)
     text = _repair_unclosed_fenced_code_blocks(text)
     text = _normalize_markdown_spacing(text)
@@ -62,6 +63,35 @@ def repair_markdown(markdown_text: str) -> str:
     text = _repair_unclosed_fenced_code_blocks(text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
+
+
+def _strip_outer_markdown_fence(text: str) -> str:
+    lines = text.split("\n")
+    first_index = next((index for index, line in enumerate(lines) if line.strip()), None)
+    if first_index is None:
+        return text
+
+    match = _FENCE_RE.match(lines[first_index])
+    if not match:
+        return text
+
+    language = (match.group(3) or "").strip().lower()
+    if language not in {"markdown", "md"}:
+        return text
+
+    marker = match.group(2)
+    fence_char = marker[0]
+    fence_len = len(marker)
+    without_opening = lines[:first_index] + lines[first_index + 1 :]
+    last_index = next(
+        (index for index in range(len(without_opening) - 1, -1, -1) if without_opening[index].strip()),
+        None,
+    )
+    if last_index is not None and _is_closing_fence(
+        without_opening[last_index], fence_char, fence_len
+    ):
+        without_opening.pop(last_index)
+    return "\n".join(without_opening)
 
 
 def _normalize_inline_fence_positions(text: str) -> str:

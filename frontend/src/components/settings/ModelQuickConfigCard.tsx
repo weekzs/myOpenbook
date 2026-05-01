@@ -17,6 +17,8 @@ export function ModelQuickConfigCard() {
   const [apiKey, setApiKey] = useState('')
   const [modelName, setModelName] = useState('')
   const [embeddingModelName, setEmbeddingModelName] = useState('')
+  const [embeddingBaseUrl, setEmbeddingBaseUrl] = useState('')
+  const [embeddingApiKey, setEmbeddingApiKey] = useState('')
   const [setAsDefault, setSetAsDefault] = useState(true)
   const [message, setMessage] = useState<{ success: boolean; text: string } | null>(null)
 
@@ -30,6 +32,8 @@ export function ModelQuickConfigCard() {
     api_key: apiKey.trim(),
     model_name: modelName.trim(),
     embedding_model_name: embeddingModelName.trim() || undefined,
+    embedding_base_url: embeddingBaseUrl.trim() || undefined,
+    embedding_api_key: embeddingApiKey.trim() || undefined,
     set_as_default: setAsDefault,
   }
 
@@ -66,8 +70,8 @@ export function ModelQuickConfigCard() {
           填入 OpenAI-compatible API 地址、Key 和模型名，测试通过后直接注册为常用默认模型。
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
+      <CardContent className="space-y-5">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="grid gap-2">
             <Label htmlFor="quick-base-url">API 地址</Label>
             <Input
@@ -96,14 +100,44 @@ export function ModelQuickConfigCard() {
               placeholder="deepseek-chat"
             />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="quick-embedding-model">Embedding 模型（可选）</Label>
-            <Input
-              id="quick-embedding-model"
-              value={embeddingModelName}
-              onChange={(event) => setEmbeddingModelName(event.target.value)}
-              placeholder="text-embedding-3-small"
-            />
+        </div>
+
+        <div className="space-y-4 rounded-md border p-4">
+          <div className="space-y-1">
+            <div className="text-sm font-medium">可选 Embedding 配置</div>
+            <p className="text-xs text-muted-foreground">
+              不填写时复用上面的 API 地址和 Key；如果 embedding 走单独接口，就在这里覆盖。
+            </p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-2">
+              <Label htmlFor="quick-embedding-model">Embedding 模型（可选）</Label>
+              <Input
+                id="quick-embedding-model"
+                value={embeddingModelName}
+                onChange={(event) => setEmbeddingModelName(event.target.value)}
+                placeholder="text-embedding-3-small"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="quick-embedding-base-url">Embedding API 地址（可选）</Label>
+              <Input
+                id="quick-embedding-base-url"
+                value={embeddingBaseUrl}
+                onChange={(event) => setEmbeddingBaseUrl(event.target.value)}
+                placeholder="https://api.example.com/v1"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="quick-embedding-api-key">Embedding API Key（可选）</Label>
+              <Input
+                id="quick-embedding-api-key"
+                type="password"
+                value={embeddingApiKey}
+                onChange={(event) => setEmbeddingApiKey(event.target.value)}
+                placeholder="留空则复用主 Key"
+              />
+            </div>
           </div>
         </div>
 

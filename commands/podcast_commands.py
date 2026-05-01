@@ -7,6 +7,7 @@ from loguru import logger
 from pydantic import BaseModel
 from surreal_commands import CommandInput, CommandOutput, command
 
+from open_notebook.command_progress import append_command_log
 from open_notebook.config import DATA_FOLDER
 from open_notebook.database.repository import ensure_record_id, repo_query
 from open_notebook.podcasts.models import (
@@ -74,14 +75,25 @@ async def generate_podcast_command(
     Real podcast generation using podcast-creator library with Episode Profiles
     """
     start_time = time.time()
+    command_id = (
+        str(input_data.execution_context.command_id)
+        if input_data.execution_context
+        else None
+    )
 
     try:
         logger.info(
             f"Starting podcast generation for episode: {input_data.episode_name}"
         )
         logger.info(f"Using episode profile: {input_data.episode_profile}")
+        await append_command_log(
+            command_id,
+            f"开始生成播客：{input_data.episode_name}",
+            5,
+        )
 
         # 1. Load Episode and Speaker profiles from SurrealDB
+        await append_command_log(command_id, "加载播客和声音配置", 10)
         episode_profile = await EpisodeProfile.get_by_name(input_data.episode_profile)
         if not episode_profile:
             raise ValueError(
@@ -117,6 +129,7 @@ async def generate_podcast_command(
             )
 
         # 3. Resolve model configs with credentials
+        await append_command_log(command_id, "解析大纲、脚本和语音模型配置", 20)
         outline_provider, outline_model_name, outline_config = (
             await episode_profile.resolve_outline_config()
         )
@@ -134,6 +147,7 @@ async def generate_podcast_command(
         )
 
         # 4. Load all profiles and configure podcast-creator
+        await append_command_log(command_id, "加载全部播客模板", 30)
         episode_profiles = await repo_query("SELECT * FROM episode_profile")
         speaker_profiles = await repo_query("SELECT * FROM speaker_profile")
 
@@ -213,6 +227,7 @@ async def generate_podcast_command(
             briefing += f"\n\nAdditional instructions: {input_data.briefing_suffix}"
 
         # Create the record for the episode and associate with the ongoing command
+        await append_command_log(command_id, "创建播客条目", 40)
         episode = PodcastEpisode(
             name=input_data.episode_name,
             episode_profile=full_model_dump(episode_profile.model_dump()),
@@ -235,6 +250,7 @@ async def generate_podcast_command(
         install_edge_tts_podcast_patch()
 
         logger.info("Configured podcast-creator with episode and speaker profiles")
+        await append_command_log(command_id, "已配置播客生成器和 Edge TTS", 50)
 
         logger.info(f"Generated briefing (length: {len(briefing)} chars)")
 
@@ -246,6 +262,11 @@ async def generate_podcast_command(
 
         # 8. Generate podcast using podcast-creator
         logger.info("Starting podcast generation with podcast-creator...")
+        await append_command_log(
+            command_id,
+            "开始生成大纲、脚本和音频，这一步可能需要几分钟",
+            60,
+        )
 
         result = await create_podcast(
             content=input_data.content,
@@ -264,10 +285,16 @@ async def generate_podcast_command(
         }
         episode.outline = full_model_dump(result["outline"]) if result else None
         await episode.save()
+        await append_command_log(command_id, "播客音频已生成并保存", 95)
 
         processing_time = time.time() - start_time
         logger.info(
             f"Successfully generated podcast episode: {episode.id} in {processing_time:.2f}s"
+        )
+        await append_command_log(
+            command_id,
+            f"播客生成完成，用时 {processing_time:.1f} 秒",
+            100,
         )
 
         return PodcastGenerationOutput(
@@ -285,7 +312,8 @@ async def generate_podcast_command(
             processing_time=processing_time,
         )
 
-    except ValueError:
+    except ValueError as e:
+        await append_command_log(command_id, f"播客生成失败：{e}", 100, level="error")
         raise
 
     except Exception as e:
@@ -300,4 +328,10 @@ async def generate_podcast_command(
                 "Try using gpt-4o, gpt-4o-mini, or gpt-4-turbo instead in your episode profile."
             )
 
+        await append_command_log(
+            command_id,
+            f"播客生成失败：{error_msg}",
+            100,
+            level="error",
+        )
         raise RuntimeError(error_msg) from e
