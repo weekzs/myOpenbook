@@ -1,0 +1,34 @@
+-- Migration 15: First-class study artifacts for notebooks
+
+DEFINE TABLE IF NOT EXISTS study_artifact SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS notebook ON TABLE study_artifact TYPE record<notebook>;
+DEFINE FIELD IF NOT EXISTS artifact_type ON TABLE study_artifact TYPE string;
+DEFINE FIELD IF NOT EXISTS title ON TABLE study_artifact TYPE string;
+DEFINE FIELD IF NOT EXISTS status ON TABLE study_artifact TYPE string;
+DEFINE FIELD IF NOT EXISTS data ON TABLE study_artifact FLEXIBLE TYPE object;
+DEFINE FIELD IF NOT EXISTS markdown ON TABLE study_artifact TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS metadata ON TABLE study_artifact FLEXIBLE TYPE object;
+DEFINE FIELD IF NOT EXISTS source_refs ON TABLE study_artifact TYPE array<string>;
+DEFINE FIELD IF NOT EXISTS source_count ON TABLE study_artifact TYPE int DEFAULT 0;
+DEFINE FIELD IF NOT EXISTS note_count ON TABLE study_artifact TYPE int DEFAULT 0;
+DEFINE FIELD IF NOT EXISTS command ON TABLE study_artifact TYPE option<record<command>>;
+DEFINE FIELD IF NOT EXISTS error_message ON TABLE study_artifact TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS created ON TABLE study_artifact DEFAULT time::now() VALUE $before OR time::now();
+DEFINE FIELD IF NOT EXISTS updated ON TABLE study_artifact DEFAULT time::now() VALUE time::now();
+
+DEFINE INDEX IF NOT EXISTS idx_study_artifact_notebook ON TABLE study_artifact COLUMNS notebook CONCURRENTLY;
+DEFINE INDEX IF NOT EXISTS idx_study_artifact_command ON TABLE study_artifact COLUMNS command CONCURRENTLY;
+DEFINE INDEX IF NOT EXISTS idx_study_artifact_status ON TABLE study_artifact COLUMNS status CONCURRENTLY;
+
+DEFINE TABLE IF NOT EXISTS study_quiz_session SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS artifact ON TABLE study_quiz_session TYPE record<study_artifact>;
+DEFINE FIELD IF NOT EXISTS notebook ON TABLE study_quiz_session TYPE record<notebook>;
+DEFINE FIELD IF NOT EXISTS answers ON TABLE study_quiz_session FLEXIBLE TYPE object;
+DEFINE FIELD IF NOT EXISTS score ON TABLE study_quiz_session TYPE float DEFAULT 0;
+DEFINE FIELD IF NOT EXISTS total_questions ON TABLE study_quiz_session TYPE int DEFAULT 0;
+DEFINE FIELD IF NOT EXISTS correct_count ON TABLE study_quiz_session TYPE int DEFAULT 0;
+DEFINE FIELD IF NOT EXISTS results ON TABLE study_quiz_session FLEXIBLE TYPE array<object>;
+DEFINE FIELD IF NOT EXISTS created ON TABLE study_quiz_session DEFAULT time::now() VALUE $before OR time::now();
+DEFINE FIELD IF NOT EXISTS updated ON TABLE study_quiz_session DEFAULT time::now() VALUE time::now();
+
+DEFINE INDEX IF NOT EXISTS idx_study_quiz_session_artifact ON TABLE study_quiz_session COLUMNS artifact CONCURRENTLY;

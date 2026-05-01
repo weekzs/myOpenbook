@@ -1,2 +1,0 @@
-
-b0b140b57ecfe70428a26a18c38be3d9eef2afa4	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/yocto-queue/-/yocto-queue-0.1.0.tgz","integrity":null,"time":1777480434444,"size":"262","metadata":{"time":1777480434443,"url":"http://registry.npmmirror.com/yocto-queue/-/yocto-queue-0.1.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/yocto-queue/-/yocto-queue-0.1.0.tgz"},"options":{"compress":true},"status":301}}

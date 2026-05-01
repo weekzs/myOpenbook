@@ -1,2 +1,0 @@
-
-7d54aad2495c6fd4a5bba365563be5a0aaba2780	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@eslint/object-schema/-/object-schema-2.1.6.tgz","integrity":null,"time":1777480437486,"size":"262","metadata":{"time":1777480437486,"url":"http://registry.npmmirror.com/@eslint/object-schema/-/object-schema-2.1.6.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@eslint/object-schema/-/object-schema-2.1.6.tgz"},"options":{"compress":true},"status":301}}

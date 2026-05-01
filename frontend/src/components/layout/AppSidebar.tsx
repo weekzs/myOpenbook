@@ -39,7 +39,6 @@ import {
   Menu,
   FileText,
   Video,
-  BrainCircuit,
   Plus,
   Wrench,
   Command,
@@ -58,7 +57,6 @@ const getNavigation = (t: TFunction) => [
     items: [
       { name: t('navigation.notebooks'), href: '/notebooks', icon: Book },
       { name: t('navigation.askAndSearch'), href: '/search', icon: Search },
-      { name: t('navigation.study'), href: '/study', icon: BrainCircuit },
     ],
   },
   {

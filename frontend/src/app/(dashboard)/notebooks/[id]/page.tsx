@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { AppShell } from '@/components/layout/AppShell'
 import { NotebookHeader } from '../components/NotebookHeader'
 import { SourcesColumn } from '../components/SourcesColumn'
@@ -16,7 +16,8 @@ import { useIsDesktop } from '@/lib/hooks/use-media-query'
 import { useTranslation } from '@/lib/hooks/use-translation'
 import { cn } from '@/lib/utils'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { FileText, StickyNote, MessageSquare } from 'lucide-react'
+import { FileText, StickyNote, MessageSquare, BrainCircuit } from 'lucide-react'
+import { StudyPanel } from '@/components/notebooks/StudyPanel'
 
 export type ContextMode = 'off' | 'insights' | 'full'
 
@@ -28,9 +29,11 @@ export interface ContextSelections {
 export default function NotebookPage() {
   const { t } = useTranslation()
   const params = useParams()
+  const searchParams = useSearchParams()
 
   // Ensure the notebook ID is properly decoded from URL
   const notebookId = params?.id ? decodeURIComponent(params.id as string) : ''
+  const initialNoteId = searchParams.get('note')
 
   const { data: notebook, isLoading: notebookLoading } = useNotebook(notebookId)
   const {
@@ -49,8 +52,11 @@ export default function NotebookPage() {
   // Detect desktop to avoid double-mounting ChatColumn
   const isDesktop = useIsDesktop()
 
-  // Mobile tab state (Sources, Notes, or Chat)
-  const [mobileActiveTab, setMobileActiveTab] = useState<'sources' | 'notes' | 'chat'>('chat')
+  // Mobile tab state (Sources, Notes, Chat, or Study)
+  const [mobileActiveTab, setMobileActiveTab] = useState<'sources' | 'notes' | 'chat' | 'study'>('chat')
+
+  // Desktop right panel view
+  const [activeRightPanel, setActiveRightPanel] = useState<'chat' | 'study'>('chat')
 
   // Context selection state
   const [contextSelections, setContextSelections] = useState<ContextSelections>({
@@ -138,26 +144,30 @@ export default function NotebookPage() {
           {!isDesktop && (
             <>
               <div className="lg:hidden mb-4">
-                <Tabs value={mobileActiveTab} onValueChange={(value) => setMobileActiveTab(value as 'sources' | 'notes' | 'chat')}>
-                  <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="sources" className="gap-2">
+                <Tabs value={mobileActiveTab} onValueChange={(value) => setMobileActiveTab(value as 'sources' | 'notes' | 'chat' | 'study')}>
+                  <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="sources" className="gap-2 px-1">
                       <FileText className="h-4 w-4" />
-                      {t('navigation.sources')}
+                      <span className="hidden sm:inline">{t('navigation.sources')}</span>
                     </TabsTrigger>
-                    <TabsTrigger value="notes" className="gap-2">
+                    <TabsTrigger value="notes" className="gap-2 px-1">
                       <StickyNote className="h-4 w-4" />
-                      {t('common.notes')}
+                      <span className="hidden sm:inline">{t('common.notes')}</span>
                     </TabsTrigger>
-                    <TabsTrigger value="chat" className="gap-2">
+                    <TabsTrigger value="chat" className="gap-2 px-1">
                       <MessageSquare className="h-4 w-4" />
-                      {t('common.chat')}
+                      <span className="hidden sm:inline">{t('common.chat')}</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="study" className="gap-2 px-1">
+                      <BrainCircuit className="h-4 w-4" />
+                      <span className="hidden sm:inline">学习</span>
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
 
               {/* Mobile: Show only active tab */}
-              <div className="flex-1 overflow-hidden lg:hidden">
+              <div className="flex-1 overflow-hidden lg:hidden flex flex-col">
                 {mobileActiveTab === 'sources' && (
                   <SourcesColumn
                     sources={sources}
@@ -177,6 +187,7 @@ export default function NotebookPage() {
                     notes={notes}
                     isLoading={notesLoading}
                     notebookId={notebookId}
+                    initialNoteId={initialNoteId}
                     contextSelections={contextSelections.notes}
                     onContextModeChange={(noteId, mode) => handleContextModeChange(noteId, mode, 'note')}
                   />
@@ -187,6 +198,13 @@ export default function NotebookPage() {
                     contextSelections={contextSelections}
                     sources={sources}
                     sourcesLoading={sourcesLoading}
+                  />
+                )}
+                {mobileActiveTab === 'study' && (
+                  <StudyPanel
+                    notebookId={notebookId}
+                    sources={sources}
+                    notes={notes || []}
                   />
                 )}
               </div>
@@ -201,7 +219,7 @@ export default function NotebookPage() {
             {/* Sources Column */}
             <div className={cn(
               'transition-all duration-150',
-              sourcesCollapsed ? 'w-12 flex-shrink-0' : 'flex-none basis-1/3'
+              sourcesCollapsed ? 'w-12 flex-shrink-0' : 'flex-none basis-1/4'
             )}>
               <SourcesColumn
                 sources={sources}
@@ -220,25 +238,53 @@ export default function NotebookPage() {
             {/* Notes Column */}
             <div className={cn(
               'transition-all duration-150',
-              notesCollapsed ? 'w-12 flex-shrink-0' : 'flex-none basis-1/3'
+              notesCollapsed ? 'w-12 flex-shrink-0' : 'flex-none basis-1/4'
             )}>
               <NotesColumn
                 notes={notes}
                 isLoading={notesLoading}
                 notebookId={notebookId}
+                initialNoteId={initialNoteId}
                 contextSelections={contextSelections.notes}
                 onContextModeChange={(noteId, mode) => handleContextModeChange(noteId, mode, 'note')}
               />
             </div>
 
-            {/* Chat Column - always expanded, takes remaining space */}
-            <div className="transition-all duration-150 flex-1 min-w-0 lg:pr-6 lg:-mr-6">
-              <ChatColumn
-                notebookId={notebookId}
-                contextSelections={contextSelections}
-                sources={sources}
-                sourcesLoading={sourcesLoading}
-              />
+            {/* Right Panel - Chat or Study Toggleable */}
+            <div className="transition-all duration-150 flex-1 min-w-0 flex flex-col gap-4 lg:pr-6 lg:-mr-6">
+              <Tabs
+                value={activeRightPanel}
+                onValueChange={(v) => setActiveRightPanel(v as 'chat' | 'study')}
+                className="flex flex-col flex-1"
+              >
+                <TabsList className="grid w-64 grid-cols-2 flex-shrink-0">
+                  <TabsTrigger value="chat" className="gap-2">
+                    <MessageSquare className="h-4 w-4" />
+                    AI 对话
+                  </TabsTrigger>
+                  <TabsTrigger value="study" className="gap-2">
+                    <BrainCircuit className="h-4 w-4" />
+                    学习工具
+                  </TabsTrigger>
+                </TabsList>
+
+                <div className="flex-1 min-h-0 mt-4">
+                  {activeRightPanel === 'chat' ? (
+                    <ChatColumn
+                      notebookId={notebookId}
+                      contextSelections={contextSelections}
+                      sources={sources}
+                      sourcesLoading={sourcesLoading}
+                    />
+                  ) : (
+                    <StudyPanel
+                      notebookId={notebookId}
+                      sources={sources}
+                      notes={notes || []}
+                    />
+                  )}
+                </div>
+              </Tabs>
             </div>
           </div>
         </div>

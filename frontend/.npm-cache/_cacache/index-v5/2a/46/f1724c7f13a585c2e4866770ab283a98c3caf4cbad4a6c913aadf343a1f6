@@ -1,2 +1,0 @@
-
-5cafb659166e4e866f58b19136b4c6dfbd845f37	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/follow-redirects/-/follow-redirects-1.16.0.tgz","integrity":null,"time":1777480436164,"size":"262","metadata":{"time":1777480436164,"url":"http://registry.npmmirror.com/follow-redirects/-/follow-redirects-1.16.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/follow-redirects/-/follow-redirects-1.16.0.tgz"},"options":{"compress":true},"status":301}}

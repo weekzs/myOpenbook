@@ -1,2 +1,0 @@
-
-15a80d5cdb1d112a55fd8d2644f8bad6e8a48ab3	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/type-check/-/type-check-0.4.0.tgz","integrity":null,"time":1777480434519,"size":"262","metadata":{"time":1777480434519,"url":"http://registry.npmmirror.com/type-check/-/type-check-0.4.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/type-check/-/type-check-0.4.0.tgz"},"options":{"compress":true},"status":301}}

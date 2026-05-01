@@ -1,2 +1,0 @@
-
-77fe4836c5cd301e5dac904f2da24e3988c637fc	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/tslib/-/tslib-2.8.1.tgz","integrity":null,"time":1777480434519,"size":"262","metadata":{"time":1777480434518,"url":"http://registry.npmmirror.com/tslib/-/tslib-2.8.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/tslib/-/tslib-2.8.1.tgz"},"options":{"compress":true},"status":301}}

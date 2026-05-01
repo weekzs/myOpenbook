@@ -1,2 +1,0 @@
-
-bcb3722b7a26cd86dc936ef1b1434dc1cb73d530	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@tanstack/react-query/-/react-query-5.83.0.tgz","integrity":null,"time":1777480437010,"size":"262","metadata":{"time":1777480437010,"url":"http://registry.npmmirror.com/@tanstack/react-query/-/react-query-5.83.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@tanstack/react-query/-/react-query-5.83.0.tgz"},"options":{"compress":true},"status":301}}

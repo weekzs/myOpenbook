@@ -1,2 +1,0 @@
-
-4729afd27501ed8d0875dbd86b72e3b16b96f03e	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/nanoid/-/nanoid-3.3.11.tgz","integrity":null,"time":1777480435106,"size":"262","metadata":{"time":1777480435106,"url":"http://registry.npmmirror.com/nanoid/-/nanoid-3.3.11.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/nanoid/-/nanoid-3.3.11.tgz"},"options":{"compress":true},"status":301}}

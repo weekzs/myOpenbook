@@ -1,2 +1,0 @@
-
-e73900b714f2c9c484e290398c319643d87edf01	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/magic-string/-/magic-string-0.30.17.tgz","integrity":null,"time":1777480435456,"size":"262","metadata":{"time":1777480435456,"url":"http://registry.npmmirror.com/magic-string/-/magic-string-0.30.17.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/magic-string/-/magic-string-0.30.17.tgz"},"options":{"compress":true},"status":301}}

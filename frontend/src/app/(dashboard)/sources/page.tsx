@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { sourcesApi } from '@/lib/api/sources'
 import { SourceListResponse } from '@/lib/types/api'
@@ -8,7 +8,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { EmptyState } from '@/components/common/EmptyState'
 import { AppShell } from '@/components/layout/AppShell'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
-import { FileText, Link as LinkIcon, Upload, AlignLeft, Trash2, ArrowUpDown } from 'lucide-react'
+import { FileText, Link as LinkIcon, Upload, AlignLeft, Trash2, ArrowUpDown, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -38,6 +38,32 @@ export default function SourcesPage() {
   const loadingMoreRef = useRef(false)
   const hasMoreRef = useRef(true)
   const PAGE_SIZE = 30
+  const failedToLoadMessage = t('sources.failedToLoad')
+
+  // Add auto-refresh polling for sources that are actively processing
+  const hasActiveProcessing = useMemo(() => {
+    return sources.some(s => s.status === 'new' || s.status === 'queued' || s.status === 'running' || s.status === 'processing')
+  }, [sources])
+
+  useEffect(() => {
+    if (!hasActiveProcessing) return
+
+    const interval = setInterval(() => {
+      // Re-fetch the current visible sources seamlessly to update statuses
+      sourcesApi.list({
+        limit: Math.max(PAGE_SIZE, offsetRef.current),
+        offset: 0,
+        sort_by: sortBy,
+        sort_order: sortOrder,
+      }).then(data => {
+        setSources(data)
+      }).catch(err => {
+        console.error('Failed to poll sources status:', err)
+      })
+    }, 3000)
+
+    return () => clearInterval(interval)
+  }, [hasActiveProcessing, sortBy, sortOrder])
 
   const fetchSources = useCallback(async (reset = false) => {
     try {
@@ -75,14 +101,14 @@ export default function SourcesPage() {
       offsetRef.current += data.length
     } catch (err) {
       console.error('Failed to fetch sources:', err)
-      setError(t('sources.failedToLoad'))
-      toast.error(t('sources.failedToLoad'))
+      setError(failedToLoadMessage)
+      toast.error(failedToLoadMessage)
     } finally {
       setLoading(false)
       setLoadingMore(false)
       loadingMoreRef.current = false
     }
-  }, [sortBy, sortOrder, t('sources.failedToLoad')])
+  }, [sortBy, sortOrder, failedToLoadMessage])
 
   // Initial load and when sort changes
   useEffect(() => {
@@ -303,6 +329,7 @@ export default function SourcesPage() {
               <col className="w-[120px]" />
               <col className="w-auto" />
               <col className="w-[140px]" />
+              <col className="w-[140px]" />
               <col className="w-[100px]" />
               <col className="w-[100px]" />
               <col className="w-[100px]" />
@@ -327,12 +354,10 @@ export default function SourcesPage() {
                       "ml-2 h-3 w-3",
                       sortBy === 'created' ? 'opacity-100' : 'opacity-30'
                     )} />
-                    {sortBy === 'created' && (
-                      <span className="ml-1 text-xs">
-                        {sortOrder === 'asc' ? '↑' : '↓'}
-                      </span>
-                    )}
                   </Button>
+                </th>
+                <th className="h-12 px-4 text-center align-middle font-medium text-muted-foreground">
+                  {t('common.status')}
                 </th>
                 <th className="h-12 px-4 text-center align-middle font-medium text-muted-foreground hidden md:table-cell">
                   {t('sources.insights')}
@@ -346,64 +371,90 @@ export default function SourcesPage() {
               </tr>
             </thead>
             <tbody>
-              {sources.map((source, index) => (
-                <tr
-                  key={source.id}
-                  onClick={() => handleRowClick(index, source.id)}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                  className={cn(
-                    "border-b transition-colors cursor-pointer",
-                    selectedIndex === index
-                      ? "bg-accent"
-                      : "hover:bg-muted/50"
-                  )}
-                >
-                  <td className="h-12 px-4">
-                    <div className="flex items-center gap-2">
-                      {getSourceIcon(source)}
-                      <Badge variant="secondary" className="text-xs">
-                        {getSourceType(source)}
-                      </Badge>
-                    </div>
-                  </td>
-                  <td className="h-12 px-4">
-                    <div className="flex flex-col overflow-hidden">
-                      <span className="font-medium truncate">
-                        {source.title || t('sources.untitledSource')}
-                      </span>
-                      {source.asset?.url && (
-                        <span className="text-xs text-muted-foreground truncate">
-                          {source.asset.url}
+              {sources.map((source, index) => {
+                const isProcessing = source.status === 'new' || source.status === 'queued' || source.status === 'running' || source.status === 'processing'
+                const isFailed = source.status === 'failed'
+
+                return (
+                  <tr
+                    key={source.id}
+                    onClick={() => handleRowClick(index, source.id)}
+                    onMouseEnter={() => setSelectedIndex(index)}
+                    className={cn(
+                      "border-b transition-colors cursor-pointer",
+                      selectedIndex === index
+                        ? "bg-accent"
+                        : "hover:bg-muted/50"
+                    )}
+                  >
+                    <td className="h-12 px-4">
+                      <div className="flex items-center gap-2">
+                        {getSourceIcon(source)}
+                        <Badge variant="secondary" className="text-xs">
+                          {getSourceType(source)}
+                        </Badge>
+                      </div>
+                    </td>
+                    <td className="h-12 px-4">
+                      <div className="flex flex-col overflow-hidden">
+                        <span className={cn(
+                          "font-medium truncate",
+                          isProcessing && "text-muted-foreground"
+                        )}>
+                          {source.title || (isProcessing ? t('sources.statusProcessing') : t('sources.untitledSource'))}
                         </span>
+                        {source.asset?.url && (
+                          <span className="text-xs text-muted-foreground truncate">
+                            {source.asset.url}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="h-12 px-4 text-muted-foreground text-sm hidden sm:table-cell">
+                          {formatDistanceToNow(new Date(source.created), {
+                        addSuffix: true,
+                        locale: getDateLocale(language)
+                      })}
+                    </td>
+                    <td className="h-12 px-4 text-center">
+                      {isProcessing ? (
+                        <div className="flex items-center justify-center gap-2 text-amber-600">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <span className="text-xs font-medium">{t('sources.statusProcessing')}</span>
+                        </div>
+                      ) : isFailed ? (
+                        <div className="flex items-center justify-center gap-2 text-red-600">
+                          <AlertCircle className="h-3 w-3" />
+                          <span className="text-xs font-medium">{t('sources.statusFailed')}</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center gap-2 text-emerald-600">
+                          <CheckCircle2 className="h-3 w-3" />
+                          <span className="text-xs font-medium">{t('sources.statusCompleted')}</span>
+                        </div>
                       )}
-                    </div>
-                  </td>
-                  <td className="h-12 px-4 text-muted-foreground text-sm hidden sm:table-cell">
-                    {formatDistanceToNow(new Date(source.created), { 
-                      addSuffix: true,
-                      locale: getDateLocale(language)
-                    })}
-                  </td>
-                  <td className="h-12 px-4 text-center hidden md:table-cell">
-                    <span className="text-sm font-medium">{source.insights_count || 0}</span>
-                  </td>
-                  <td className="h-12 px-4 text-center hidden lg:table-cell">
-                    <Badge variant={source.embedded ? "default" : "secondary"} className="text-xs">
-                      {source.embedded ? t('sources.yes') : t('sources.no')}
-                    </Badge>
-                  </td>
-                  <td className="h-12 px-4 text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => handleDeleteClick(e, source)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="h-12 px-4 text-center hidden md:table-cell">
+                      <span className="text-sm font-medium">{source.insights_count || 0}</span>
+                    </td>
+                    <td className="h-12 px-4 text-center hidden lg:table-cell">
+                      <Badge variant={source.embedded ? "default" : "secondary"} className="text-xs">
+                        {source.embedded ? t('sources.yes') : t('sources.no')}
+                      </Badge>
+                    </td>
+                    <td className="h-12 px-4 text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => handleDeleteClick(e, source)}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                )
+              })}
               {loadingMore && (
                 <tr>
                   <td colSpan={6} className="h-16 text-center">

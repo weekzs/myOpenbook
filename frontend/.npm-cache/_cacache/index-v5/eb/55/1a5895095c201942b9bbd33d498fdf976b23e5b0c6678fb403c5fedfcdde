@@ -1,2 +1,0 @@
-
-1e8ca92b557b2f8537ad3ea2ef3d130539744938	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/get-nonce/-/get-nonce-1.0.1.tgz","integrity":null,"time":1777480436077,"size":"262","metadata":{"time":1777480436077,"url":"http://registry.npmmirror.com/get-nonce/-/get-nonce-1.0.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/get-nonce/-/get-nonce-1.0.1.tgz"},"options":{"compress":true},"status":301}}

@@ -1,2 +1,0 @@
-
-d1e4a699c97751657f70a6a933e3568afefa26bb	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/gopd/-/gopd-1.2.0.tgz","integrity":null,"time":1777480436061,"size":"262","metadata":{"time":1777480436061,"url":"http://registry.npmmirror.com/gopd/-/gopd-1.2.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/gopd/-/gopd-1.2.0.tgz"},"options":{"compress":true},"status":301}}

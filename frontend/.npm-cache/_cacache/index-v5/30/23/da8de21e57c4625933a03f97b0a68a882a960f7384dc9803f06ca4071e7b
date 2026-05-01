@@ -1,2 +1,0 @@
-
-37661fa905df91a483bdc02336641f4965e0548e	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/resolve/-/resolve-1.22.10.tgz","integrity":null,"time":1777480434724,"size":"262","metadata":{"time":1777480434724,"url":"http://registry.npmmirror.com/resolve/-/resolve-1.22.10.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/resolve/-/resolve-1.22.10.tgz"},"options":{"compress":true},"status":301}}

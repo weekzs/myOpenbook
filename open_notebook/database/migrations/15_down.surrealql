@@ -1,0 +1,2 @@
+REMOVE TABLE IF EXISTS study_quiz_session;
+REMOVE TABLE IF EXISTS study_artifact;

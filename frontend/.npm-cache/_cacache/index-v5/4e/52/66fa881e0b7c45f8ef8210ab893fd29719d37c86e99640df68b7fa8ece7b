@@ -1,2 +1,0 @@
-
-008d220352c7bab148beb76c2a2a5587b8a3d7f1	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/delayed-stream/-/delayed-stream-1.0.0.tgz","integrity":null,"time":1777480436482,"size":"262","metadata":{"time":1777480436482,"url":"http://registry.npmmirror.com/delayed-stream/-/delayed-stream-1.0.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/delayed-stream/-/delayed-stream-1.0.0.tgz"},"options":{"compress":true},"status":301}}

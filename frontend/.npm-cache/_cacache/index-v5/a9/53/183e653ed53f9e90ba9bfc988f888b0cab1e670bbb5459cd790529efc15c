@@ -1,2 +1,0 @@
-
-7fea4db86730ec8bfd75986a8bd922537ae24c14	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/ms/-/ms-2.1.3.tgz","integrity":null,"time":1777480435093,"size":"262","metadata":{"time":1777480435093,"url":"http://registry.npmmirror.com/ms/-/ms-2.1.3.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/ms/-/ms-2.1.3.tgz"},"options":{"compress":true},"status":301}}

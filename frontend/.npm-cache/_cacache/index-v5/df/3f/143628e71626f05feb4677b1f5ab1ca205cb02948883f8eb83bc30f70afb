@@ -1,2 +1,0 @@
-
-f1ee732fe7602672ab4cd15bda050bed06602f0c	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/has-flag/-/has-flag-4.0.0.tgz","integrity":null,"time":1777480436015,"size":"262","metadata":{"time":1777480436015,"url":"http://registry.npmmirror.com/has-flag/-/has-flag-4.0.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/has-flag/-/has-flag-4.0.0.tgz"},"options":{"compress":true},"status":301}}

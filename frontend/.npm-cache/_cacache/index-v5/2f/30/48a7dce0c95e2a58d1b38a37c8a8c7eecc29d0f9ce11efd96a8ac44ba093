@@ -1,2 +1,0 @@
-
-828322cc6d207a4f18b080ff2bedd41a6a10416a	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/mime-db/-/mime-db-1.52.0.tgz","integrity":null,"time":1777480435123,"size":"262","metadata":{"time":1777480435123,"url":"http://registry.npmmirror.com/mime-db/-/mime-db-1.52.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/mime-db/-/mime-db-1.52.0.tgz"},"options":{"compress":true},"status":301}}

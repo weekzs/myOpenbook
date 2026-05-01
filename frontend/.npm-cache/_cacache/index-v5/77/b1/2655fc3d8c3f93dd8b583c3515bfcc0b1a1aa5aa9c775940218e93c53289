@@ -1,2 +1,0 @@
-
-3d47d3ea134133266a10a3f1c6be8d3983d891ae	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/punycode/-/punycode-2.3.1.tgz","integrity":null,"time":1777480434871,"size":"262","metadata":{"time":1777480434871,"url":"http://registry.npmmirror.com/punycode/-/punycode-2.3.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/punycode/-/punycode-2.3.1.tgz"},"options":{"compress":true},"status":301}}

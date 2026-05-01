@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import Image from 'next/image'
 import { NoteResponse } from '@/lib/types/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -30,20 +31,38 @@ interface NotesColumnProps {
   notes?: NoteResponse[]
   isLoading: boolean
   notebookId: string
+  initialNoteId?: string | null
   contextSelections?: Record<string, ContextMode>
   onContextModeChange?: (noteId: string, mode: ContextMode) => void
+}
+
+type EditableNote = {
+  id: string
+  title: string | null
+  content: string | null
+}
+
+function extractFirstMarkdownImage(content?: string | null) {
+  if (!content) {
+    return null
+  }
+
+  const match = content.match(/!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)/)
+  return match?.[1] ?? null
 }
 
 export function NotesColumn({
   notes,
   isLoading,
   notebookId,
+  initialNoteId,
   contextSelections,
   onContextModeChange
 }: NotesColumnProps) {
   const { t, language } = useTranslation()
   const [showAddDialog, setShowAddDialog] = useState(false)
-  const [editingNote, setEditingNote] = useState<NoteResponse | null>(null)
+  const [editingNote, setEditingNote] = useState<EditableNote | null>(null)
+  const [openedInitialNoteId, setOpenedInitialNoteId] = useState<string | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null)
 
@@ -56,6 +75,29 @@ export function NotesColumn({
     () => createCollapseButton(toggleNotes, notesLabel),
     [toggleNotes, notesLabel]
   )
+
+  useEffect(() => {
+    const rawNoteId = initialNoteId?.trim()
+    if (!rawNoteId || openedInitialNoteId === rawNoteId || isLoading) {
+      return
+    }
+
+    const prefixedNoteId = rawNoteId.includes(':') ? rawNoteId : `note:${rawNoteId}`
+    const matchedNote = notes?.find((note) => {
+      const withoutPrefix = note.id.includes(':') ? note.id.split(':').pop() : note.id
+      return note.id === rawNoteId || note.id === prefixedNoteId || withoutPrefix === rawNoteId
+    })
+
+    setShowAddDialog(false)
+    setEditingNote(
+      matchedNote ?? {
+        id: prefixedNoteId,
+        title: null,
+        content: null,
+      }
+    )
+    setOpenedInitialNoteId(rawNoteId)
+  }, [initialNoteId, isLoading, notes, openedInitialNoteId])
 
   const handleDeleteClick = (noteId: string) => {
     setNoteToDelete(noteId)
@@ -115,12 +157,15 @@ export function NotesColumn({
               />
             ) : (
               <div className="space-y-3">
-                {notes.map((note) => (
-                  <div
-                    key={note.id}
-                    className="p-3 border rounded-lg card-hover group relative cursor-pointer"
-                    onClick={() => setEditingNote(note)}
-                  >
+                {notes.map((note) => {
+                  const previewImage = extractFirstMarkdownImage(note.content)
+
+                  return (
+                    <div
+                      key={note.id}
+                      className="p-3 border rounded-lg card-hover group relative cursor-pointer"
+                      onClick={() => setEditingNote(note)}
+                    >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
                         {note.note_type === 'ai' ? (
@@ -131,6 +176,11 @@ export function NotesColumn({
                         <Badge variant="secondary" className="text-xs">
                           {note.note_type === 'ai' ? t('common.aiGenerated') : t('common.human')}
                         </Badge>
+                        {previewImage ? (
+                          <Badge variant="outline" className="text-xs">
+                            图文笔记
+                          </Badge>
+                        ) : null}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -202,13 +252,27 @@ export function NotesColumn({
                       <h4 className="text-sm font-medium mb-2 break-all">{note.title}</h4>
                     )}
 
+                    {previewImage ? (
+                      <div className="mb-2 overflow-hidden rounded-md border bg-muted">
+                        <Image
+                          src={previewImage}
+                          alt={note.title || t('sources.untitledNote')}
+                          width={320}
+                          height={180}
+                          unoptimized
+                          className="aspect-video w-full object-cover"
+                        />
+                      </div>
+                    ) : null}
+
                     {note.content && (
                       <p className="text-sm text-muted-foreground line-clamp-3 break-all">
                         {note.content}
                       </p>
                     )}
-                  </div>
-                ))}
+                    </div>
+                  )
+                })}
               </div>
             )}
           </CardContent>

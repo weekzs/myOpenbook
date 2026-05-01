@@ -5,6 +5,8 @@ data/
 .uploads/
 sqlite-db/
 surreal-data/
+surreal_data/
+output/
 docker.env
 notebook_data/
 # Python-specific
@@ -114,6 +116,7 @@ desktop.ini
 
 # Log files
 *.log
+logs/
 
 # Database files
 *.db
@@ -134,6 +137,8 @@ specs/
 .sisyphus
 
 .playwright-mcp/
+.playwright-cli/
+frontend/.npm-cache/
 
 
 

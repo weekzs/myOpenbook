@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import json
 import re
+import uuid
 from typing import Any, Literal, Optional
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -9,16 +12,25 @@ from open_notebook.domain.notebook import Note, Notebook, Source
 from open_notebook.exceptions import InvalidInputError
 from open_notebook.utils.text_utils import clean_thinking_content, extract_text_content
 
-StudyArtifactType = Literal["mind_map", "quiz", "flashcards"]
+StudyArtifactType = Literal["mind_map", "quiz", "anki", "flashcards"]
+StoredStudyArtifactType = Literal["mind_map", "quiz", "anki"]
 
-ARTIFACT_TITLES: dict[StudyArtifactType, str] = {
+ARTIFACT_TITLES: dict[StoredStudyArtifactType, str] = {
     "mind_map": "思维导图",
     "quiz": "测试题",
-    "flashcards": "闪卡",
+    "anki": "Anki 闪卡",
 }
 
 MAX_CONTEXT_CHARS = 70_000
 MAX_ITEM_CHARS = 18_000
+
+
+def normalize_artifact_type(artifact_type: str) -> StoredStudyArtifactType:
+    if artifact_type == "flashcards":
+        return "anki"
+    if artifact_type in {"mind_map", "quiz", "anki"}:
+        return artifact_type  # type: ignore[return-value]
+    raise InvalidInputError(f"Unsupported study artifact type: {artifact_type}")
 
 
 def normalize_source_id(source_id: str) -> str:
@@ -149,108 +161,263 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     return parsed
 
 
-def normalize_artifact_data(
-    artifact_type: StudyArtifactType, data: dict[str, Any]
-) -> dict[str, Any]:
-    if artifact_type == "mind_map":
-        root = data.get("mind_map") if isinstance(data.get("mind_map"), dict) else data
-        return {
-            "title": str(root.get("title") or "思维导图"),
-            "summary": str(root.get("summary") or ""),
-            "source_refs": root.get("source_refs") if isinstance(root.get("source_refs"), list) else [],
-            "time_range": str(root.get("time_range") or ""),
-            "children": root.get("children") if isinstance(root.get("children"), list) else [],
-        }
+def _string_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value if str(item).strip()]
 
-    if artifact_type == "quiz":
-        questions = data.get("questions")
-        if not isinstance(questions, list):
-            questions = data.get("quiz")
-        return {
-            "title": str(data.get("title") or "测试题"),
-            "questions": questions if isinstance(questions, list) else [],
-        }
 
-    cards = data.get("cards")
-    if not isinstance(cards, list):
-        cards = data.get("flashcards")
+def _node_id(prefix: str = "node") -> str:
+    return f"{prefix}-{uuid.uuid4().hex[:8]}"
+
+
+def _normalize_mind_node(raw: dict[str, Any], level: int = 0) -> dict[str, Any]:
+    label = raw.get("label") or raw.get("title") or raw.get("name") or "未命名节点"
+    summary = raw.get("summary") or raw.get("description") or ""
+    metadata = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
+    metadata = {
+        **metadata,
+        "level": metadata.get("level", level),
+        "chunkIds": _string_list(metadata.get("chunkIds") or raw.get("source_refs")),
+        "keywords": _string_list(metadata.get("keywords")),
+    }
+    time_range = raw.get("time_range") or raw.get("timeRange")
+    if time_range:
+        metadata["timeRange"] = str(time_range)
+
+    children = raw.get("children")
     return {
-        "title": str(data.get("title") or "闪卡"),
-        "cards": cards if isinstance(cards, list) else [],
+        "id": str(raw.get("id") or _node_id()),
+        "label": str(label),
+        "summary": str(summary),
+        "metadata": metadata,
+        "children": [
+            _normalize_mind_node(child, level + 1)
+            for child in children
+            if isinstance(child, dict)
+        ]
+        if isinstance(children, list)
+        else [],
     }
 
 
-def source_line(item: dict[str, Any]) -> str:
-    refs = item.get("source_refs")
-    time_range = item.get("time_range")
-    pieces = []
-    if isinstance(refs, list) and refs:
-        pieces.append("来源：" + ", ".join(str(ref) for ref in refs[:3]))
+def _count_nodes(node: dict[str, Any]) -> int:
+    return 1 + sum(_count_nodes(child) for child in node.get("children", []))
+
+
+def _max_depth(node: dict[str, Any], depth: int = 0) -> int:
+    children = node.get("children") or []
+    if not children:
+        return depth
+    return max(_max_depth(child, depth + 1) for child in children)
+
+
+def _answer_to_index(answer: Any, options: list[str]) -> int:
+    if isinstance(answer, int) and 0 <= answer < len(options):
+        return answer
+    if isinstance(answer, str):
+        value = answer.strip()
+        if len(value) == 1 and value.upper() in {"A", "B", "C", "D"}:
+            index = ord(value.upper()) - ord("A")
+            if 0 <= index < len(options):
+                return index
+        for index, option in enumerate(options):
+            if value == option or value in option:
+                return index
+    return 0
+
+
+def _normalize_question(raw: dict[str, Any], index: int) -> dict[str, Any]:
+    options = [str(option) for option in raw.get("options", []) if str(option).strip()]
+    if len(options) < 4:
+        options = (options + ["选项 A", "选项 B", "选项 C", "选项 D"])[:4]
+    elif len(options) > 4:
+        options = options[:4]
+
+    correct = raw.get("correctAnswer")
+    if correct is None:
+        correct = raw.get("correct_option")
+    if correct is None:
+        correct = raw.get("answer")
+
+    metadata = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
+    metadata = {
+        **metadata,
+        "chunkIds": _string_list(metadata.get("chunkIds") or raw.get("source_refs")),
+    }
+    time_range = raw.get("time_range") or raw.get("timeRange")
     if time_range:
-        pieces.append(f"时间：{time_range}")
+        metadata["timeRange"] = str(time_range)
+
+    return {
+        "id": str(raw.get("id") or f"q-{index}"),
+        "questionText": str(raw.get("questionText") or raw.get("question") or "未命名题目"),
+        "options": options,
+        "correctAnswer": _answer_to_index(correct, options),
+        "explanation": str(raw.get("explanation") or ""),
+        "hints": _string_list(raw.get("hints")),
+        "metadata": metadata,
+    }
+
+
+def _normalize_card(raw: dict[str, Any], index: int) -> dict[str, Any]:
+    metadata = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
+    metadata = {
+        **metadata,
+        "chunkIds": _string_list(metadata.get("chunkIds") or raw.get("source_refs")),
+        "difficulty": metadata.get("difficulty") or raw.get("difficulty") or "medium",
+    }
+    time_range = raw.get("time_range") or raw.get("timeRange")
+    if time_range:
+        metadata["timeRange"] = str(time_range)
+    return {
+        "id": str(raw.get("id") or f"card-{index}"),
+        "type": str(raw.get("type") or "basic"),
+        "front": str(raw.get("front") or raw.get("question") or ""),
+        "back": str(raw.get("back") or raw.get("answer") or ""),
+        "tags": _string_list(raw.get("tags")),
+        "metadata": metadata,
+    }
+
+
+def normalize_artifact_data(
+    artifact_type: StudyArtifactType, data: dict[str, Any]
+) -> dict[str, Any]:
+    normalized_type = normalize_artifact_type(artifact_type)
+
+    if normalized_type == "mind_map":
+        raw_root = data.get("rootNode")
+        if not isinstance(raw_root, dict):
+            raw_root = data.get("mind_map") if isinstance(data.get("mind_map"), dict) else data
+        root = _normalize_mind_node(raw_root)
+        metadata = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+        return {
+            "title": str(data.get("title") or root.get("label") or "思维导图"),
+            "rootNode": root,
+            "metadata": {
+                **metadata,
+                "totalNodes": metadata.get("totalNodes") or _count_nodes(root),
+                "maxDepth": metadata.get("maxDepth") or _max_depth(root),
+            },
+        }
+
+    if normalized_type == "quiz":
+        raw_questions = data.get("questions")
+        if not isinstance(raw_questions, list):
+            raw_questions = data.get("quiz") if isinstance(data.get("quiz"), list) else []
+        questions = [
+            _normalize_question(question, index)
+            for index, question in enumerate(raw_questions, start=1)
+            if isinstance(question, dict)
+        ]
+        return {
+            "title": str(data.get("title") or "测试题"),
+            "questions": questions,
+            "metadata": {
+                **(data.get("metadata") if isinstance(data.get("metadata"), dict) else {}),
+                "totalQuestions": len(questions),
+            },
+        }
+
+    raw_cards = data.get("cards")
+    if not isinstance(raw_cards, list):
+        raw_cards = data.get("flashcards") if isinstance(data.get("flashcards"), list) else []
+    cards = [
+        _normalize_card(card, index)
+        for index, card in enumerate(raw_cards, start=1)
+        if isinstance(card, dict)
+    ]
+    return {
+        "title": str(data.get("title") or "Anki 闪卡"),
+        "cards": cards,
+        "metadata": {
+            **(data.get("metadata") if isinstance(data.get("metadata"), dict) else {}),
+            "totalCards": len(cards),
+        },
+    }
+
+
+def _source_line(metadata: dict[str, Any]) -> str:
+    refs = _string_list(metadata.get("chunkIds"))
+    pieces = []
+    if refs:
+        pieces.append("来源：" + ", ".join(refs[:3]))
+    if metadata.get("timeRange"):
+        pieces.append(f"时间：{metadata['timeRange']}")
     return "；".join(pieces)
 
 
 def render_mind_map_node(node: dict[str, Any], depth: int = 0) -> list[str]:
     indent = "  " * depth
-    title = str(node.get("title") or "未命名节点")
+    label = str(node.get("label") or "未命名节点")
     summary = str(node.get("summary") or "").strip()
-    meta = source_line(node)
-    line = f"{indent}- **{title}**"
+    meta = _source_line(node.get("metadata") or {})
+    line = f"{indent}- **{label}**"
     if summary:
         line += f"：{summary}"
     if meta:
         line += f"（{meta}）"
 
     lines = [line]
-    children = node.get("children")
-    if isinstance(children, list):
-        for child in children:
-            if isinstance(child, dict):
-                lines.extend(render_mind_map_node(child, depth + 1))
+    for child in node.get("children") or []:
+        if isinstance(child, dict):
+            lines.extend(render_mind_map_node(child, depth + 1))
     return lines
+
+
+def render_mermaid_mind_map(data: dict[str, Any]) -> str:
+    root = data.get("rootNode") if isinstance(data.get("rootNode"), dict) else data
+    lines = ["mindmap"]
+
+    def walk(node: dict[str, Any], depth: int = 1) -> None:
+        label = str(node.get("label") or "未命名节点").replace('"', "'")
+        lines.append(f"{'  ' * depth}{label}")
+        for child in node.get("children") or []:
+            if isinstance(child, dict):
+                walk(child, depth + 1)
+
+    walk(root)
+    return "\n".join(lines)
 
 
 def render_study_markdown(
     artifact_type: StudyArtifactType, data: dict[str, Any]
 ) -> str:
-    if artifact_type == "mind_map":
-        lines = [f"# {data.get('title') or '思维导图'}", ""]
-        summary = data.get("summary")
-        if summary:
-            lines.extend([str(summary), ""])
-        lines.extend(render_mind_map_node(data))
+    normalized_type = normalize_artifact_type(artifact_type)
+
+    if normalized_type == "mind_map":
+        title = data.get("title") or "思维导图"
+        root = data.get("rootNode") if isinstance(data.get("rootNode"), dict) else data
+        lines = [f"# {title}", ""]
+        lines.extend(render_mind_map_node(root))
+        lines.extend(["", "## Mermaid", "", "```mermaid", render_mermaid_mind_map(data), "```"])
         return "\n".join(lines).strip()
 
-    if artifact_type == "quiz":
+    if normalized_type == "quiz":
         lines = [f"# {data.get('title') or '测试题'}"]
         for index, question in enumerate(data.get("questions") or [], start=1):
             if not isinstance(question, dict):
                 continue
-            lines.extend(["", f"## {index}. {question.get('question') or '题目'}"])
-            question_type = question.get("type")
-            difficulty = question.get("difficulty")
-            if question_type or difficulty:
-                lines.append(f"- 类型：{question_type or '-'}")
-                lines.append(f"- 难度：{difficulty or '-'}")
-            options = question.get("options")
-            if isinstance(options, list) and options:
-                for option_index, option in enumerate(options):
-                    letter = chr(ord("A") + option_index)
-                    lines.append(f"{letter}. {option}")
+            options = question.get("options") if isinstance(question.get("options"), list) else []
+            correct_index = int(question.get("correctAnswer") or 0)
+            answer = options[correct_index] if 0 <= correct_index < len(options) else ""
+            lines.extend(["", f"## {index}. {question.get('questionText') or '题目'}"])
+            for option_index, option in enumerate(options):
+                letter = chr(ord("A") + option_index)
+                lines.append(f"{letter}. {option}")
             lines.extend(
                 [
                     "",
-                    f"**答案：** {question.get('answer') or ''}",
+                    f"**答案：** {chr(ord('A') + correct_index)}. {answer}",
                     f"**解析：** {question.get('explanation') or ''}",
                 ]
             )
-            meta = source_line(question)
+            meta = _source_line(question.get("metadata") or {})
             if meta:
                 lines.append(f"**依据：** {meta}")
         return "\n".join(lines).strip()
 
-    lines = [f"# {data.get('title') or '闪卡'}"]
+    lines = [f"# {data.get('title') or 'Anki 闪卡'}"]
     for index, card in enumerate(data.get("cards") or [], start=1):
         if not isinstance(card, dict):
             continue
@@ -268,11 +435,11 @@ def render_study_markdown(
                 str(card.get("back") or ""),
             ]
         )
-        tags = card.get("tags")
-        if isinstance(tags, list) and tags:
+        tags = _string_list(card.get("tags"))
+        if tags:
             lines.append("")
-            lines.append("标签：" + ", ".join(str(tag) for tag in tags))
-        meta = source_line(card)
+            lines.append("标签：" + ", ".join(tags))
+        meta = _source_line(card.get("metadata") or {})
         if meta:
             lines.append(f"依据：{meta}")
     return "\n".join(lines).strip()
@@ -284,58 +451,56 @@ def build_generation_prompt(
     question_count: int,
     language: str,
 ) -> str:
+    normalized_type = normalize_artifact_type(artifact_type)
     common = f"""
-You generate study materials from the supplied notebook context.
+You generate interactive study materials from the supplied notebook context.
 Use {language}. Base every item on the supplied context only.
 Preserve source IDs and timestamp ranges when present.
 Return valid JSON only. Do not wrap it in Markdown.
 Difficulty: {difficulty}.
 """
 
-    if artifact_type == "mind_map":
+    if normalized_type == "mind_map":
         return (
             common
             + """
-Create a concept mind map with at most 5 top-level branches and at most 4 levels.
+Create a KnowNote-style concept mind map with concise labels.
+Use at most 5 top-level branches and at most 4 levels.
 Schema:
 {
   "title": "string",
-  "summary": "string",
-  "source_refs": ["source:id"],
-  "time_range": "HH:MM:SS-HH:MM:SS or empty",
-  "children": [
-    {
-      "title": "string",
-      "summary": "string",
-      "source_refs": ["source:id"],
-      "time_range": "HH:MM:SS-HH:MM:SS or empty",
-      "children": []
-    }
-  ]
+  "rootNode": {
+    "id": "root",
+    "label": "string, <= 12 Chinese chars when Chinese",
+    "summary": "string",
+    "metadata": { "level": 0, "chunkIds": ["source:id"], "keywords": ["string"], "timeRange": "HH:MM:SS-HH:MM:SS or empty" },
+    "children": []
+  },
+  "metadata": { "totalNodes": 0, "maxDepth": 0 }
 }
 """
         )
 
-    if artifact_type == "quiz":
+    if normalized_type == "quiz":
         return (
             common
             + f"""
-Create {question_count} questions. Mix single_choice, multiple_choice, true_false, fill_blank, and short_answer when the context supports it.
+Create {question_count} single-choice questions. Every question must have exactly 4 plausible options.
 Schema:
 {{
   "title": "string",
   "questions": [
     {{
-      "type": "single_choice | multiple_choice | true_false | fill_blank | short_answer",
-      "question": "string",
-      "options": ["string"],
-      "answer": "string",
+      "id": "q-1",
+      "questionText": "string",
+      "options": ["A", "B", "C", "D"],
+      "correctAnswer": 0,
       "explanation": "string",
-      "difficulty": "easy | medium | hard",
-      "source_refs": ["source:id"],
-      "time_range": "HH:MM:SS-HH:MM:SS or empty"
+      "hints": ["string"],
+      "metadata": {{ "chunkIds": ["source:id"], "timeRange": "HH:MM:SS-HH:MM:SS or empty" }}
     }}
-  ]
+  ],
+  "metadata": {{ "totalQuestions": {question_count} }}
 }}
 """
         )
@@ -343,19 +508,21 @@ Schema:
     return (
         common
         + f"""
-Create {question_count} flashcards for key concepts, definitions, procedures, and comparisons.
+Create {question_count} Anki-style basic flashcards for key concepts, definitions, procedures, and comparisons.
 Schema:
 {{
   "title": "string",
   "cards": [
     {{
+      "id": "card-1",
+      "type": "basic",
       "front": "string",
       "back": "string",
       "tags": ["string"],
-      "source_refs": ["source:id"],
-      "time_range": "HH:MM:SS-HH:MM:SS or empty"
+      "metadata": {{ "chunkIds": ["source:id"], "difficulty": "medium", "timeRange": "HH:MM:SS-HH:MM:SS or empty" }}
     }}
-  ]
+  ],
+  "metadata": {{ "totalCards": {question_count} }}
 }}
 """
     )
@@ -369,8 +536,9 @@ async def generate_study_artifact(
     language: str = "zh-CN",
     model_id: Optional[str] = None,
 ) -> tuple[dict[str, Any], str]:
+    normalized_type = normalize_artifact_type(artifact_type)
     system_prompt = build_generation_prompt(
-        artifact_type=artifact_type,
+        artifact_type=normalized_type,
         difficulty=difficulty,
         question_count=question_count,
         language=language,
@@ -387,7 +555,6 @@ async def generate_study_artifact(
     )
     response = await model.ainvoke(payload)
     raw_output = clean_thinking_content(extract_text_content(response.content))
-    parsed = normalize_artifact_data(artifact_type, extract_json_object(raw_output))
-    markdown = render_study_markdown(artifact_type, parsed)
+    parsed = normalize_artifact_data(normalized_type, extract_json_object(raw_output))
+    markdown = render_study_markdown(normalized_type, parsed)
     return parsed, markdown
-

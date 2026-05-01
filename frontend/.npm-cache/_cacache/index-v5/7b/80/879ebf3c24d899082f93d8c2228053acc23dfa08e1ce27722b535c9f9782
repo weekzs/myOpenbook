@@ -1,2 +1,0 @@
-
-50eb3c3b5dd03a332a5cb3e036d0a2e5a285a6d5	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz","integrity":null,"time":1777480437393,"size":"262","metadata":{"time":1777480437393,"url":"http://registry.npmmirror.com/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz"},"options":{"compress":true},"status":301}}

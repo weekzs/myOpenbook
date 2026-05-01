@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
   CheckCircle2,
@@ -32,7 +33,7 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useNotebooks } from '@/lib/hooks/use-notebooks'
 import { useCreateVideoNote, useProbeVideo, useVideoNoteJob } from '@/lib/hooks/use-video-notes'
-import type { EpisodeScope, VideoProbeEntry, VideoSourceType } from '@/lib/api/video-notes'
+import type { EpisodeScope, VideoNoteResultItem, VideoProbeEntry, VideoSourceType } from '@/lib/api/video-notes'
 
 const VIDEO_NOTE_PROMPT_PRESETS = [
   '详细笔记（推荐）',
@@ -71,6 +72,14 @@ export default function VideoNotesPage() {
   const progressValue = activeJob?.progress?.percent ?? (isFinished ? 100 : 45)
   const progressMessage = activeJob?.progress?.message
   const jobLogs = activeJob?.logs ?? []
+  const resultItems = useMemo<VideoNoteResultItem[]>(
+    () => activeJob?.result?.items ?? [],
+    [activeJob?.result?.items]
+  )
+  const noteHref = (noteId: string) =>
+    notebookId !== 'none'
+      ? `/notebooks/${encodeURIComponent(notebookId)}?note=${encodeURIComponent(noteId)}`
+      : '/notebooks'
   const canSubmit = useMemo(() => {
     if (createVideoNote.isPending) return false
     if (sourceType === 'bilibili') return url.trim().length > 0
@@ -374,18 +383,104 @@ export default function VideoNotesPage() {
                         ) : null}
                       </div>
                     ) : null}
-                    <div className="space-y-2 text-sm">
-                      {activeJob.source_ids.map((id) => (
-                        <Link key={id} href={`/sources/${encodeURIComponent(id)}`} className="block rounded-md border px-3 py-2 hover:bg-muted">
-                          Source: {id}
-                        </Link>
-                      ))}
-                      {activeJob.note_ids.map((id) => (
-                        <Link key={id} href={`/notebooks`} className="block rounded-md border px-3 py-2 hover:bg-muted">
-                          Note: {id}
-                        </Link>
-                      ))}
-                    </div>
+                    {resultItems.length > 0 ? (
+                      <div className="space-y-3 text-sm">
+                        {resultItems.map((item, index) => {
+                          const screenshots = item.screenshots ?? []
+                          const hasScreenshots = screenshots.length > 0
+                          return (
+                            <div
+                              key={`${item.note_id ?? item.source_id ?? item.title ?? 'video-note'}-${index}`}
+                              className="space-y-3 rounded-md border px-3 py-3"
+                            >
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="min-w-0 space-y-1">
+                                  <div className="font-medium break-words">
+                                    {item.title || '视频笔记'}
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    <Badge variant={hasScreenshots ? 'default' : 'secondary'}>
+                                      {hasScreenshots ? `图文笔记 · ${screenshots.length} 张截图` : '文字笔记'}
+                                    </Badge>
+                                    {item.embedding_job_id ? (
+                                      <Badge variant="outline">已提交 embedding</Badge>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                  {item.source_id ? (
+                                    <Button asChild size="sm" variant="outline">
+                                      <Link href={`/sources/${encodeURIComponent(item.source_id)}`}>
+                                        打开 Source
+                                      </Link>
+                                    </Button>
+                                  ) : null}
+                                  {item.note_id ? (
+                                    <Button asChild size="sm">
+                                      <Link href={noteHref(item.note_id)}>
+                                        打开笔记
+                                      </Link>
+                                    </Button>
+                                  ) : null}
+                                </div>
+                              </div>
+
+                              {hasScreenshots ? (
+                                <div className="grid grid-cols-3 gap-2">
+                                  {screenshots.slice(0, 3).map((screenshot, shotIndex) => (
+                                    screenshot.url ? (
+                                      <a
+                                        key={`${screenshot.url}-${shotIndex}`}
+                                        href={screenshot.jump_url || screenshot.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="group overflow-hidden rounded-md border bg-muted"
+                                      >
+                                        <Image
+                                          src={screenshot.url}
+                                          alt={screenshot.description || `截图 ${shotIndex + 1}`}
+                                          width={160}
+                                          height={96}
+                                          unoptimized
+                                          className="aspect-[5/3] w-full object-cover transition group-hover:scale-105"
+                                        />
+                                      </a>
+                                    ) : null
+                                  ))}
+                                </div>
+                              ) : null}
+
+                              {item.warnings && item.warnings.length > 0 ? (
+                                <div className="space-y-1 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                                  {item.warnings.map((warning) => (
+                                    <div key={warning}>{warning}</div>
+                                  ))}
+                                </div>
+                              ) : null}
+
+                              {item.error ? (
+                                <div className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                                  {item.error}
+                                </div>
+                              ) : null}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <div className="space-y-2 text-sm">
+                        {activeJob.source_ids.map((id) => (
+                          <Link key={id} href={`/sources/${encodeURIComponent(id)}`} className="block rounded-md border px-3 py-2 hover:bg-muted">
+                            Source: {id}
+                          </Link>
+                        ))}
+                        {activeJob.note_ids.map((id) => (
+                          <Link key={id} href={noteHref(id)} className="block rounded-md border px-3 py-2 hover:bg-muted">
+                            Note: {id}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                     {jobLogs.length > 0 ? (
                       <div className="rounded-md border bg-muted/20 p-3">
                         <div className="mb-2 text-xs font-medium text-foreground">处理日志</div>

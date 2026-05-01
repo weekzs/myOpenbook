@@ -1,2 +1,0 @@
-
-0a2b391900301626304b20bd0cb65d607c252513	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/strip-bom/-/strip-bom-3.0.0.tgz","integrity":null,"time":1777480434555,"size":"262","metadata":{"time":1777480434555,"url":"http://registry.npmmirror.com/strip-bom/-/strip-bom-3.0.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/strip-bom/-/strip-bom-3.0.0.tgz"},"options":{"compress":true},"status":301}}

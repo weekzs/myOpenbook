@@ -1,2 +1,0 @@
-
-00d11f96639c239c40e834f0b0684e296793d572	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/axe-core/-/axe-core-4.10.3.tgz","integrity":null,"time":1777480436750,"size":"262","metadata":{"time":1777480436750,"url":"http://registry.npmmirror.com/axe-core/-/axe-core-4.10.3.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/axe-core/-/axe-core-4.10.3.tgz"},"options":{"compress":true},"status":301}}

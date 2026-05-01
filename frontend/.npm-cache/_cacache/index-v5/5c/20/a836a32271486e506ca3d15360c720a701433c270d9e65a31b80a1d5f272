@@ -1,2 +1,0 @@
-
-45ec6305c885390f46fa5b5c367ab2d4250bebee	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@humanfs/node/-/node-0.16.6.tgz","integrity":null,"time":1777480437488,"size":"262","metadata":{"time":1777480437488,"url":"http://registry.npmmirror.com/@humanfs/node/-/node-0.16.6.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@humanfs/node/-/node-0.16.6.tgz"},"options":{"compress":true},"status":301}}

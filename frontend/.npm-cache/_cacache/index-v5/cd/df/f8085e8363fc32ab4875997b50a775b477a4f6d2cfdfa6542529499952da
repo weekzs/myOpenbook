@@ -1,2 +1,0 @@
-
-094fd856d0244c9018bb1798821c5d78525fc797	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/vfile-location/-/vfile-location-5.0.3.tgz","integrity":null,"time":1777480434487,"size":"262","metadata":{"time":1777480434487,"url":"http://registry.npmmirror.com/vfile-location/-/vfile-location-5.0.3.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:54 GMT","location":"https://registry.npmmirror.com/vfile-location/-/vfile-location-5.0.3.tgz"},"options":{"compress":true},"status":301}}

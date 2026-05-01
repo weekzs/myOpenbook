@@ -39,6 +39,37 @@ export interface VideoNoteJobResponse {
   status: string
 }
 
+export interface VideoNoteScreenshot {
+  filename?: string
+  timestamp?: string
+  description?: string
+  url?: string
+  jump_url?: string | null
+}
+
+export interface VideoNoteResultItem {
+  title?: string
+  source_id?: string | null
+  note_id?: string | null
+  embedding_job_id?: string | null
+  screenshots?: VideoNoteScreenshot[]
+  warnings?: string[]
+  error?: string | null
+}
+
+export interface VideoNoteResult {
+  success?: boolean
+  request_id?: string
+  source_ids?: string[]
+  note_ids?: string[]
+  items?: VideoNoteResultItem[]
+  errors?: string[]
+  warnings?: string[]
+  logs?: VideoNoteJobStatus['logs']
+  processing_time?: number
+  [key: string]: unknown
+}
+
 export interface VideoNoteJobStatus {
   job_id: string
   status: string
@@ -58,7 +89,7 @@ export interface VideoNoteJobStatus {
     level?: string
     progress?: number
   }>
-  result?: Record<string, unknown>
+  result?: VideoNoteResult
   error_message?: string
 }
 

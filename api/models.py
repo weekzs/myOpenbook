@@ -200,7 +200,7 @@ class StudyArtifactRequest(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
     notebook_id: str = Field(..., description="Notebook ID to generate from")
-    artifact_type: Literal["mind_map", "quiz", "flashcards"] = Field(
+    artifact_type: Literal["mind_map", "quiz", "anki", "flashcards"] = Field(
         ..., description="Study artifact type"
     )
     source_ids: Optional[List[str]] = Field(
@@ -222,13 +222,55 @@ class StudyArtifactRequest(BaseModel):
 
 
 class StudyArtifactResponse(BaseModel):
-    artifact_type: Literal["mind_map", "quiz", "flashcards"]
+    id: str
+    notebook_id: str
+    artifact_type: Literal["mind_map", "quiz", "anki"]
     title: str
+    status: Literal["generating", "completed", "failed"]
     data: Dict[str, Any]
-    markdown: str
+    markdown: Optional[str] = None
     note_id: Optional[str] = None
-    source_count: int
-    note_count: int
+    source_count: int = 0
+    note_count: int = 0
+    metadata: Dict[str, Any] = Field(default_factory=dict)
+    source_refs: List[str] = Field(default_factory=list)
+    job_id: Optional[str] = None
+    progress: Optional[Dict[str, Any]] = None
+    logs: List[Dict[str, Any]] = Field(default_factory=list)
+    error_message: Optional[str] = None
+    created: Optional[str] = None
+    updated: Optional[str] = None
+
+
+class StudyArtifactCreateResponse(BaseModel):
+    artifact_id: str
+    job_id: str
+    status: Literal["generating", "completed", "failed"] = "generating"
+
+
+class StudyArtifactJobStatusResponse(BaseModel):
+    job_id: str
+    status: str
+    artifact_id: Optional[str] = None
+    progress: Optional[Dict[str, Any]] = None
+    logs: List[Dict[str, Any]] = Field(default_factory=list)
+    result: Optional[Dict[str, Any]] = None
+    error_message: Optional[str] = None
+
+
+class StudyQuizSessionRequest(BaseModel):
+    answers: Dict[str, int] = Field(
+        default_factory=dict, description="Map of question ID to selected option index"
+    )
+
+
+class StudyQuizSessionResponse(BaseModel):
+    id: str
+    artifact_id: str
+    score: float
+    total_questions: int
+    correct_count: int
+    results: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 # Embedding API models

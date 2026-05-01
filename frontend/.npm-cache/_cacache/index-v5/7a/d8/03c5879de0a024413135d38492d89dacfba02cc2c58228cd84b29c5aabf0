@@ -1,2 +1,0 @@
-
-af5674271e3b909f5cdac5a9cf58b844c0adab5a	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/safe-regex-test/-/safe-regex-test-1.1.0.tgz","integrity":null,"time":1777480434684,"size":"262","metadata":{"time":1777480434684,"url":"http://registry.npmmirror.com/safe-regex-test/-/safe-regex-test-1.1.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/safe-regex-test/-/safe-regex-test-1.1.0.tgz"},"options":{"compress":true},"status":301}}

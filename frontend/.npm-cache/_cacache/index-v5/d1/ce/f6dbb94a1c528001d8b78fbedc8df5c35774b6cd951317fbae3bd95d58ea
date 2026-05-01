@@ -1,2 +1,0 @@
-
-7fb2a6f26a37be3745e17082f990e1c4ee481782	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/get-tsconfig/-/get-tsconfig-4.10.1.tgz","integrity":null,"time":1777480436070,"size":"262","metadata":{"time":1777480436070,"url":"http://registry.npmmirror.com/get-tsconfig/-/get-tsconfig-4.10.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/get-tsconfig/-/get-tsconfig-4.10.1.tgz"},"options":{"compress":true},"status":301}}

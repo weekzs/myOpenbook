@@ -1,2 +1,0 @@
-
-839e02536a3e9f5d35595e1112ab97cee12c672b	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz","integrity":null,"time":1777480437347,"size":"262","metadata":{"time":1777480437347,"url":"http://registry.npmmirror.com/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:57 GMT","location":"https://registry.npmmirror.com/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz"},"options":{"compress":true},"status":301}}

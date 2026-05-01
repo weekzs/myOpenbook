@@ -1,2 +1,0 @@
-
-72823b9d7ab750f2406ef268963241b371672d4d	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/esquery/-/esquery-1.6.0.tgz","integrity":null,"time":1777480436304,"size":"262","metadata":{"time":1777480436304,"url":"http://registry.npmmirror.com/esquery/-/esquery-1.6.0.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:56 GMT","location":"https://registry.npmmirror.com/esquery/-/esquery-1.6.0.tgz"},"options":{"compress":true},"status":301}}

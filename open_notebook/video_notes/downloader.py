@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -238,10 +239,32 @@ class BiliDownloader:
             "fragment_retries": 10,
             "socket_timeout": 30,
         }
+        proxy = os.getenv("BILIBILI_PROXY")
+        if proxy is not None:
+            opts["proxy"] = proxy.strip()
+        elif not self._use_system_proxy():
+            # Bilibili frequently rejects datacenter/proxy exits with HTTP 412.
+            # Keep video probing/downloading direct by default; users can opt in
+            # with BILIBILI_USE_SYSTEM_PROXY=1 or set BILIBILI_PROXY explicitly.
+            opts["proxy"] = ""
+
+        cookie_file = os.getenv("BILIBILI_COOKIE_FILE")
+        if cookie_file:
+            opts["cookiefile"] = cookie_file
+
+        browser = os.getenv("BILIBILI_COOKIES_FROM_BROWSER")
+        if browser:
+            opts["cookiesfrombrowser"] = (browser.strip(),)
+
         for key, value in overrides.items():
             if value is not None:
                 opts[key] = value
         return opts
+
+    @staticmethod
+    def _use_system_proxy() -> bool:
+        value = os.getenv("BILIBILI_USE_SYSTEM_PROXY", "").strip().lower()
+        return value in {"1", "true", "yes", "on"}
 
     @staticmethod
     def _extract_bvid(value: str) -> str:
@@ -261,7 +284,12 @@ class BiliDownloader:
             api_url = f"https://api.bilibili.com/x/web-interface/view?bvid={bvid}"
             headers = dict(self.DEFAULT_HEADERS)
             headers["Referer"] = f"https://www.bilibili.com/video/{bvid}/"
-            response = httpx.get(api_url, headers=headers, timeout=20)
+            response = httpx.get(
+                api_url,
+                headers=headers,
+                timeout=20,
+                trust_env=self._use_system_proxy(),
+            )
             response.raise_for_status()
             payload = response.json()
             if payload.get("code") != 0:

@@ -1,2 +1,0 @@
-
-eb88267354f8255f6286f7670a3f33176bf239d1	{"key":"make-fetch-happen:request-cache:http://registry.npmmirror.com/prelude-ls/-/prelude-ls-1.2.1.tgz","integrity":null,"time":1777480434909,"size":"262","metadata":{"time":1777480434909,"url":"http://registry.npmmirror.com/prelude-ls/-/prelude-ls-1.2.1.tgz","reqHeaders":{},"resHeaders":{"content-type":"text/html","date":"Wed, 29 Apr 2026 16:33:55 GMT","location":"https://registry.npmmirror.com/prelude-ls/-/prelude-ls-1.2.1.tgz"},"options":{"compress":true},"status":301}}

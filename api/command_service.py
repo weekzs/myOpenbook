@@ -22,6 +22,7 @@ class CommandService:
             # This is needed because submit_command validates against local registry
             try:
                 import commands.podcast_commands  # noqa: F401
+                import commands.study_commands  # noqa: F401
                 import commands.video_note_commands  # noqa: F401
             except ImportError as import_err:
                 logger.error(f"Failed to import command modules: {import_err}")

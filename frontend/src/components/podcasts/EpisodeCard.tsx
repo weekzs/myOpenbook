@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { getDateLocale } from '@/lib/utils/date-locale'
-import { InfoIcon, RefreshCcw, Trash2 } from 'lucide-react'
+import { AlertTriangle, InfoIcon, RefreshCcw, Trash2 } from 'lucide-react'
 
 import { resolvePodcastAssetUrl } from '@/lib/api/podcasts'
 import { EpisodeStatus, FAILED_EPISODE_STATUSES, PodcastEpisode } from '@/lib/types/podcasts'
@@ -139,6 +140,24 @@ function extractTranscriptEntries(transcript: unknown): TranscriptEntry[] {
   return []
 }
 
+function isModelSetupError(message?: string | null) {
+  if (!message) {
+    return false
+  }
+
+  const text = message.toLowerCase()
+  return (
+    text.includes('outline model') ||
+    text.includes('transcript model') ||
+    text.includes('voice model') ||
+    text.includes('voice_model') ||
+    text.includes('no model') ||
+    text.includes('model configured') ||
+    text.includes('缺少模型') ||
+    text.includes('模型配置')
+  )
+}
+
 export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: EpisodeCardProps) {
   const { t, language } = useTranslation()
   const [audioSrc, setAudioSrc] = useState<string | undefined>()
@@ -231,6 +250,8 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
   const progressValue = episode.progress?.percent ?? (isActive ? 35 : 100)
   const progressMessage = episode.progress?.message
   const logs = episode.logs ?? []
+  const isPendingEpisode = episode.id.startsWith('pending:')
+  const showModelSetupHint = isFailed && isModelSetupError(episode.error_message)
 
   return (
     <Card className="shadow-sm">
@@ -386,7 +407,7 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
                 </div>
               </DialogContent>
             </Dialog>
-            {isFailed && onRetry ? (
+            {isFailed && onRetry && !isPendingEpisode ? (
               <Button
                 variant="outline"
                 size="sm"
@@ -401,20 +422,24 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
               <AlertDialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="text-destructive">
                   <Trash2 className="mr-2 h-4 w-4" />
-                  {t('podcasts.delete')}
+                  {isPendingEpisode ? '移除记录' : t('podcasts.delete')}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{t('podcasts.deleteEpisodeTitle')}</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {isPendingEpisode ? '移除任务记录' : t('podcasts.deleteEpisodeTitle')}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    {t('podcasts.deleteEpisodeDesc').replace('{name}', episode.name)}
+                    {isPendingEpisode
+                      ? '这只会从当前浏览器移除这个任务卡片，不会取消后台已经提交的生成任务。'
+                      : t('podcasts.deleteEpisodeDesc').replace('{name}', episode.name)}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                   <AlertDialogAction onClick={handleDelete} disabled={deleting}>
-                    {deleting ? t('podcasts.deleting') : t('podcasts.delete')}
+                    {deleting ? t('podcasts.deleting') : isPendingEpisode ? '移除' : t('podcasts.delete')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -459,6 +484,20 @@ export function EpisodeCard({ episode, onDelete, deleting, onRetry, retrying }: 
           <div className="rounded-md border border-red-200 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/30">
             <p className="text-xs font-medium text-red-800 dark:text-red-300">{t('podcasts.errorDetails')}</p>
             <p className="mt-1 text-xs whitespace-pre-wrap text-red-700 dark:text-red-400">{episode.error_message}</p>
+          </div>
+        ) : null}
+
+        {showModelSetupHint ? (
+          <div className="flex flex-col gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex gap-2 text-xs">
+              <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <span>
+                播客模板缺少模型配置，请到模板里选择大纲、脚本和语音模型后再重试。
+              </span>
+            </div>
+            <Button asChild size="sm" variant="outline" className="shrink-0 bg-background">
+              <Link href="/podcasts?tab=templates">去配置模板</Link>
+            </Button>
           </div>
         ) : null}
       </CardContent>
